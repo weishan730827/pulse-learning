@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12周学习计划 - 脉学学习中心</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding:16px}
+a.back{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-size:.95em;padding:8px 16px;background:rgba(255,255,255,.15);border-radius:8px;margin-bottom:20px;transition:background .2s}
+a.back:hover{background:rgba(255,255,255,.25)}
+h1{color:#fff;font-size:1.8em;text-align:center;margin-bottom:6px;text-shadow:0 2px 10px rgba(0,0,0,.15)}
+.subtitle{color:rgba(255,255,255,.8);text-align:center;margin-bottom:24px;font-size:.95em}
+.progress-wrap{background:rgba(255,255,255,.2);border-radius:20px;height:28px;max-width:700px;margin:0 auto 32px;overflow:hidden;position:relative}
+.progress-bar{height:100%;background:linear-gradient(90deg,#43e97b,#38f9d7);border-radius:20px;transition:width .5s ease;min-width:0}
+.progress-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;font-size:.85em;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.stage{max-width:800px;margin:0 auto 28px}
+.stage-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;cursor:pointer;user-select:none}
+.stage-badge{padding:6px 16px;border-radius:20px;color:#fff;font-size:.85em;font-weight:600;white-space:nowrap}
+.badge-purple{background:linear-gradient(135deg,#667eea,#764ba2)}
+.badge-pink{background:linear-gradient(135deg,#f093fb,#f5576c)}
+.badge-blue{background:linear-gradient(135deg,#4facfe,#00f2fe)}
+.badge-green{background:linear-gradient(135deg,#43e97b,#38f9d7)}
+.stage-title{color:#fff;font-size:1.15em;font-weight:600}
+.stage-toggle{color:rgba(255,255,255,.6);font-size:1.2em;transition:transform .3s;margin-left:auto}
+.stage-toggle.open{transform:rotate(180deg)}
+.week-cards{display:flex;flex-direction:column;gap:14px}
+.week-card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,.08);transition:box-shadow .2s}
+.week-card:hover{box-shadow:0 6px 25px rgba(0,0,0,.12)}
+.week-card.completed{border-left:4px solid #43e97b}
+.week-header{padding:16px 20px;display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}
+.week-num{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95em;color:#fff;flex-shrink:0}
+.w1 .week-num{background:#667eea}.w2 .week-num{background:#764ba2}
+.w3 .week-num{background:#f093fb}.w4 .week-num{background:#f5576c}
+.w5 .week-num{background:#ff6b6b}.w6 .week-num{background:#ee5a24}
+.w7 .week-num{background:#4facfe}.w8 .week-num{background:#00f2fe}
+.w9 .week-num{background:#0984e3}.w10 .week-num{background:#6c5ce7}
+.w11 .week-num{background:#43e97b}.w12 .week-num{background:#38f9d7}
+.week-info{flex:1}
+.week-info h3{font-size:1.05em;color:#333;margin-bottom:2px}
+.week-info .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{padding:2px 8px;border-radius:10px;font-size:.75em;background:#f0f0ff;color:#667eea;font-weight:500}
+.week-arrow{color:#aaa;font-size:1em;transition:transform .3s}
+.week-arrow.open{transform:rotate(180deg)}
+.week-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.week-body.open{max-height:800px}
+.week-content{padding:0 20px 20px}
+.week-content h4{color:#555;font-size:.9em;margin:12px 0 6px;border-left:3px solid #667eea;padding-left:8px}
+.week-content ul{padding-left:20px;color:#666;font-size:.9em;line-height:1.8}
+.week-content .pulse-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pulse-tag{padding:4px 10px;border-radius:8px;font-size:.8em;background:linear-gradient(135deg,#667eea20,#764ba220);color:#764ba2;font-weight:600;border:1px solid #764ba230}
+.btn-complete{display:inline-flex;align-items:center;gap:6px;padding:8px 20px;border:none;border-radius:10px;font-size:.9em;cursor:pointer;transition:all .2s;margin-top:12px;font-weight:600}
+.btn-complete.done{background:#43e97b;color:#fff}
+.btn-complete.not-done{background:#e0e0e0;color:#888}
+.btn-complete:hover{transform:scale(1.03)}
+.hidden{display:none}
+@media(max-width:600px){
+h1{font-size:1.4em}
+.week-header{padding:12px 14px}
+.week-content{padding:0 14px 14px}
+}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">&#8592; 返回首页</a>
+<h1>12 周脉学学习计划</h1>
+<p class="subtitle">系统掌握 10 维度编码脉诊体系</p>
+<div class="progress-wrap">
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="progress-text" id="progressText">0 / 12 周完成</div>
+</div>
+
+<div id="app"></div>
+
+<script>
+const planData = [
+  {
+    stage: 1, label: '第一阶段 (W1-2)', sub: '基础手感', badge: 'badge-purple',
+    weeks: [
+      {
+        num: 1, title: '认识手指与脉位',
+        goal: '掌握寸关尺三部定位法，理解浮中沉三候的触诊层次',
+        daily: [
+          'Day 1: 学习寸关尺定位解剖位置，在自身手腕上反复触摸定位',
+          'Day 2: 练习浮中沉三候按压深度，体会不同层次的触感差异',
+          'Day 3: 用三指同时触诊，练习均匀布指与力度控制',
+          'Day 4: 记录自己3个不同时段的脉象感受（晨起、午后、睡前）',
+          'Day 5: 与同学互练，交换触诊体会并讨论差异',
+          'Day 6: 复习寸关尺定位，闭眼盲测定位准确率',
+          'Day 7: 本周总结，书写学习笔记'
+        ],
+        pulses: [],
+        quiz: '闭眼完成寸关尺定位测试，准确率 > 80%',
+        resources: ['《濒湖脉学》原文', '寸关尺定位教学视频', '脉诊三候练习指南']
+      },
+      {
+        num: 2, title: '10维度量表认知',
+        goal: '熟记10维度编码体系，能用维度代码描述脉象',
+        daily: [
+          'Day 1: 学习A-J共10个维度含义（深度、力度、频率、节律、宽度、长度、紧张度、流利度、充盈度、均匀度）',
+          'Day 2: 背诵维度编码口诀，反复默写',
+          'Day 3: 练习用维度代码描述常见脉象（如浮脉=AA表示浅层+强力度）',
+          'Day 4: 学习{}主征、()辅征的标记规则',
+          'Day 5: 尝试对自身脉象进行10维度编码描述',
+          'Day 6: 与同学互相出题，用维度描述脉象让对方猜脉名',
+          'Day 7: 本周总结，默写全部维度含义'
+        ],
+        pulses: [],
+        quiz: '10维度含义默写正确率 > 90%，能正确标注主征/辅征',
+        resources: ['10维度编码速查表', '维度口诀音频', '编码练习题集']
+      }
+    ]
+  },
+  {
+    stage: 2, label: '第二阶段 (W3-6)', sub: '单脉训练', badge: 'badge-pink',
+    weeks: [
+      {
+        num: 3, title: '浮脉(AA) / 沉脉(AB)',
+        goal: '掌握浮沉二脉的触诊手法与维度编码',
+        daily: [
+          'Day 1: 学习浮脉AA的触诊特点——轻取即得，重按减弱',
+          'Day 2: 学习沉脉AB的触诊特点——轻取不应，重按始得',
+          'Day 3: 在模拟器/同学身上对比练习浮沉脉差异',
+          'Day 4: 盲测练习：闭眼判断浮脉或沉脉',
+          'Day 5: 学习浮沉脉的临床意义与常见证候',
+          'Day 6: 综合练习+自测',
+          'Day 7: 阶段小结'
+        ],
+        pulses: ['浮脉(AA)', '沉脉(AB)'],
+        quiz: '盲测浮沉脉判断准确率 > 80%',
+        resources: ['浮沉脉教学视频', '浮沉脉临床案例', 'quiz.html 基础模式练习']
+      },
+      {
+        num: 4, title: '迟脉(CA) / 数脉(CC)',
+        goal: '掌握迟数二脉的频率特征与维度编码',
+        daily: [
+          'Day 1: 学习迟脉CA——一息不足四至（<60次/分）',
+          'Day 2: 学习数脉CC——一息五至以上（>90次/分）',
+          'Day 3: 用秒表练习心率估算，建立频率直觉',
+          'Day 4: 对比练习迟脉与数脉的触感差异',
+          'Day 5: 学习迟数脉的临床意义',
+          'Day 6: 综合练习+自测',
+          'Day 7: 阶段小结'
+        ],
+        pulses: ['迟脉(CA)', '数脉(CC)'],
+        quiz: '心率估算误差 < 10次/分',
+        resources: ['心率估算练习工具', '迟数脉临床案例', 'quiz.html 基础模式练习']
+      },
+      {
+        num: 5, title: '滑脉({HA}+IB+(CC)) / 涩脉({HB}+JA+EB+(DA)+(BA))',
+        goal: '掌握滑涩二脉的流利度特征，理解复合维度编码',
+        daily: [
+          'Day 1: 学习滑脉——往来流利，如珠走盘，应指圆滑',
+          'Day 2: 学习涩脉——往来艰涩，如刀刮竹，迟滞不畅',
+          'Day 3: 分析滑脉公式：{HA}主征流利+IB主征力度强+(CC)辅征偏快',
+          'Day 4: 分析涩脉公式：{HB}主征不流利+JA辅征短+EB辅征窄+(DA)辅征不均+(BA)辅征弱',
+          'Day 5: 对比练习滑脉与涩脉',
+          'Day 6: 综合练习+自测',
+          'Day 7: 阶段小结'
+        ],
+        pulses: ['滑脉({HA}+IB+(CC))', '涩脉({HB}+JA+EB+(DA)+(BA))'],
+        quiz: '滑涩脉盲测准确率 > 75%',
+        resources: ['滑涩脉教学视频', '滑涩脉对比波形图(waves.html)', 'quiz.html 中级模式练习']
+      },
+      {
+        num: 6, title: '弦脉({GA}+BB+(IB)) / 细脉({EB}+(GB)+(IB))',
+        goal: '掌握弦细二脉的紧张度与宽度特征',
+        daily: [
+          'Day 1: 学习弦脉——端直以长，如按琴弦，指下挺直',
+          'Day 2: 学习细脉——脉体细小，应指明显但线细',
+          'Day 3: 分析弦脉公式：{GA}主征紧张度高+BB主征长+(IB)辅征力度强',
+          'Day 4: 分析细脉公式：{EB}辅征窄+(GB)辅征弱+(IB)辅征力度强',
+          'Day 5: 对比练习弦脉与细脉',
+          'Day 6: 综合练习+自测',
+          'Day 7: 阶段小结，回顾W3-6全部单脉'
+        ],
+        pulses: ['弦脉({GA}+BB+(IB))', '细脉({EB}+(GB)+(IB))'],
+        quiz: '6种单脉混合盲测准确率 > 70%',
+        resources: ['弦细脉教学视频', 'waves.html 波形对比', 'quiz.html 中级模式练习']
+      }
+    ]
+  },
+  {
+    stage: 3, label: '第三阶段 (W7-10)', sub: '复合脉训练', badge: 'badge-blue',
+    weeks: [
+      {
+        num: 7, title: '洪脉({IB}+AA+EA+(CC)) / 弱脉(GB+AB+(EB)+(IA))',
+        goal: '掌握洪弱二脉，理解宽大与微弱的对比',
+        daily: [
+          'Day 1: 学习洪脉——脉体宽大，充实有力，来盛去衰',
+          'Day 2: 学习弱脉——沉细而软，应指无力',
+          'Day 3: 分析公式差异，理解维度组合逻辑',
+          'Day 4: 对比练习洪脉与弱脉',
+          'Day 5: 结合临床案例学习',
+          'Day 6: 综合练习+自测',
+          'Day 7: 阶段小结'
+        ],
+        pulses: ['洪脉({IB}+AA+EA+(CC))', '弱脉(GB+AB+(EB)+(IA))'],
+        quiz: '洪弱脉编码默写+盲测',
+        resources: ['洪弱脉教学视频', 'waves.html 波形对比', 'quiz.html 中级模式练习']
+      },
+      {
+        num: 8, title: '紧脉({FA}+IB+(BB)+(JB)+(CC)) / 缓脉({CB}+JA+(IA))',
+        goal: '掌握紧缓二脉的紧张度与节律特征',
+        daily: [
+          'Day 1: 学习紧脉——脉来绷紧，如转绳索，左右弹指',
+          'Day 2: 学习缓脉——一息四至，来去缓怠',
+          'Day 3: 分析紧脉公式：{FA}主征紧张度高+IB+(BB)+(JB)+(CC)',
+          'Day 4: 分析缓脉公式：{CB}主征频率正常+JA+(IA)',
+          'Day 5: 对比练习紧脉与缓脉',
+          'Day 6: 综合练习+自测',
+          'Day 7: 阶段小结'
+        ],
+        pulses: ['紧脉({FA}+IB+(BB)+(JB)+(CC))', '缓脉({CB}+JA+(IA))'],
+        quiz: '紧缓脉编码默写+盲测',
+        resources: ['紧缓脉教学视频', 'quiz.html 中级模式练习']
+      },
+      {
+        num: 9, title: '促脉 / 结脉 / 代脉',
+        goal: '掌握三种 irregular 脉象的节律特征',
+        daily: [
+          'Day 1: 学习促脉——数而时止，止无定数',
+          'Day 2: 学习结脉——迟而时止，止无定数',
+          'Day 3: 学习代脉——脉来一止，止有定数，良久方来',
+          'Day 4: 对比三种 irregular 脉象的公式差异',
+          'Day 5: 练习节律异常的识别',
+          'Day 6: 综合练习+自测',
+          'Day 7: 阶段小结'
+        ],
+        pulses: ['促脉({DA}+CC+(JB)+(DB))', '结脉({DA}+CA+(JA)+(DB)+(CB))', '代脉({DB}+CA+(IA)+(DA)+(CB))'],
+        quiz: '三种 irregular 脉象混合识别准确率 > 75%',
+        resources: ['促结代脉教学视频', '节律异常心电图对比', 'quiz.html 高级模式练习']
+      },
+      {
+        num: 10, title: '伏脉 / 牢脉 / 革脉 / 芤脉',
+        goal: '掌握四种特殊深度与形态脉象',
+        daily: [
+          'Day 1: 学习伏脉AC——重按推筋着骨始得',
+          'Day 2: 学习牢脉——沉取实大弦长',
+          'Day 3: 学习革脉——浮大中空，如按鼓皮',
+          'Day 4: 学习芤脉——浮大中空，如按葱管',
+          'Day 5: 对比革脉与芤脉的细微差异',
+          'Day 6: 综合练习+自测',
+          'Day 7: 阶段小结，回顾W7-10全部复合脉'
+        ],
+        pulses: ['伏脉(AC)', '牢脉(AB+BB+(IB)+(EA)+(GA))', '革脉(GA+AA+(FB)+(EA)+(IA))', '芤脉({FB}+AA+(EA)+(GB)+(IA))'],
+        quiz: '16种脉象混合编码默写',
+        resources: ['特殊脉象教学视频', 'waves.html 波形图', 'quiz.html 高级模式练习']
+      }
+    ]
+  },
+  {
+    stage: 4, label: '第四阶段 (W11-12)', sub: '临证综合', badge: 'badge-green',
+    weeks: [
+      {
+        num: 11, title: '跟诊实战与反思',
+        goal: '在临床跟诊中应用脉诊技能，建立辨证思维',
+        daily: [
+          'Day 1: 跟诊观察老师脉诊操作，记录要点',
+          'Day 2: 在老师指导下尝试独立触诊，描述脉象',
+          'Day 3: 将脉象描述与患者症状、舌象对照分析',
+          'Day 4: 练习用10维度编码记录脉象',
+          'Day 5: 跟诊反思——哪些脉象识别有困难',
+          'Day 6: 针对薄弱脉象重点复习',
+          'Day 7: 书写跟诊心得'
+        ],
+        pulses: ['综合应用'],
+        quiz: '独立完成3例脉诊记录，老师评估合格',
+        resources: ['临床跟诊手册', '脉诊记录模板', '经典医案脉案分析']
+      },
+      {
+        num: 12, title: '综合验收与持续提升',
+        goal: '全面验收学习成果，制定持续提升计划',
+        daily: [
+          'Day 1: 全部20种脉象编码默写测试',
+          'Day 2: quiz.html 高级模式模拟考试（50题）',
+          'Day 3: 综合脉象识别实战考核',
+          'Day 4: 查漏补缺，重点复习薄弱环节',
+          'Day 5: 制定个人持续学习计划',
+          'Day 6: 回顾12周学习历程，总结经验',
+          'Day 7: 结业——庆祝你的脉学进步！'
+        ],
+        pulses: ['全部20脉'],
+        quiz: '综合考核通过率 > 85%',
+        resources: ['全部脉象速查手册', 'quiz.html 全模式', 'waves.html 全部波形']
+      }
+    ]
+  }
+];
+
+function loadState() {
+  try {
+    return JSON.parse(localStorage.getItem('pulsePlanState') || '{}');
+  } catch(e) { return {}; }
+}
+function saveState(state) {
+  localStorage.setItem('pulsePlanState', JSON.stringify(state));
+}
+
+function render() {
+  const state = loadState();
+  const app = document.getElementById('app');
+  let html = '';
+
+  planData.forEach(stage => {
+    const stageOpen = state['stage_' + stage.stage] !== false;
+    html += `<div class="stage">
+      <div class="stage-header" onclick="toggleStage(${stage.stage})">
+        <span class="stage-badge ${stage.badge}">${stage.label}</span>
+        <span class="stage-title">${stage.sub}</span>
+        <span class="stage-toggle ${stageOpen ? 'open' : ''}" id="stoggle${stage.stage}">&#9660;</span>
+      </div>
+      <div class="week-cards" id="scards${stage.stage}" style="${stageOpen ? '' : 'display:none'}">`;
+
+    stage.weeks.forEach(w => {
+      const done = state['w' + w.num];
+      const wOpen = state['wo' + w.num] || false;
+      html += `<div class="week-card ${done ? 'completed' : ''} w${w.num}">
+        <div class="week-header" onclick="toggleWeek(${w.num})">
+          <div class="week-num">W${w.num}</div>
+          <div class="week-info">
+            <h3>${w.title}</h3>
+            ${w.pulses.length ? '<div class="tags">' + w.pulses.map(p => `<span class="tag">${p}</span>`).join('') + '</div>' : ''}
+          </div>
+          <span class="week-arrow ${wOpen ? 'open' : ''}" id="warrow${w.num}">&#9660;</span>
+        </div>
+        <div class="week-body ${wOpen ? 'open' : ''}" id="wbody${w.num}">
+          <div class="week-content">
+            <h4>学习目标</h4>
+            <p style="color:#555;font-size:.9em;line-height:1.6">${w.goal}</p>
+            <h4>每日练习</h4>
+            <ul>${w.daily.map(d => `<li>${d}</li>`).join('')}</ul>
+            ${w.pulses.length ? '<h4>训练脉象</h4><div class="pulse-tags">' + w.pulses.map(p => `<span class="pulse-tag">${p}</span>`).join('') + '</div>' : ''}
+            <h4>阶段小测</h4>
+            <p style="color:#555;font-size:.9em">${w.quiz}</p>
+            <h4>学习资料推荐</h4>
+            <ul>${w.resources.map(r => `<li>${r}</li>`).join('')}</ul>
+            <button class="btn-complete ${done ? 'done' : 'not-done'}" onclick="toggleComplete(${w.num})">
+              ${done ? '&#10003; 已完成' : '&#9711; 标记完成'}
+            </button>
+          </div>
+        </div>
+      </div>`;
+    });
+
+    html += '</div></div>';
+  });
+
+  app.innerHTML = html;
+  updateProgress();
+}
+
+function toggleStage(n) {
+  const state = loadState();
+  state['stage_' + n] = state['stage_' + n] === false;
+  saveState(state);
+  const el = document.getElementById('scards' + n);
+  const tog = document.getElementById('stoggle' + n);
+  if (state['stage_' + n]) {
+    el.style.display = '';
+    tog.classList.add('open');
+  } else {
+    el.style.display = 'none';
+    tog.classList.remove('open');
+  }
+}
+
+function toggleWeek(n) {
+  const state = loadState();
+  state['wo' + n] = !state['wo' + n];
+  saveState(state);
+  const body = document.getElementById('wbody' + n);
+  const arrow = document.getElementById('warrow' + n);
+  if (state['wo' + n]) {
+    body.classList.add('open');
+    arrow.classList.add('open');
+  } else {
+    body.classList.remove('open');
+    arrow.classList.remove('open');
+  }
+}
+
+function toggleComplete(n) {
+  const state = loadState();
+  state['w' + n] = !state['w' + n];
+  saveState(state);
+  render();
+}
+
+function updateProgress() {
+  const state = loadState();
+  let done = 0;
+  for (let i = 1; i <= 12; i++) if (state['w' + i]) done++;
+  const pct = Math.round(done / 12 * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = done + ' / 12 周完成';
+}
+
+render();
+</script>
+</body>
+</html>

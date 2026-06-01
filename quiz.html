@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自测题模式 - 脉学学习中心</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding:16px}
+a.back{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-size:.95em;padding:8px 16px;background:rgba(255,255,255,.15);border-radius:8px;margin-bottom:16px;transition:background .2s}
+a.back:hover{background:rgba(255,255,255,.25)}
+h1{color:#fff;font-size:1.6em;text-align:center;margin-bottom:16px;text-shadow:0 2px 10px rgba(0,0,0,.15)}
+.container{max-width:800px;margin:0 auto}
+/* Stats bar */
+.stats{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;justify-content:center}
+.stat{background:rgba(255,255,255,.95);border-radius:12px;padding:12px 18px;text-align:center;flex:1;min-width:100px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.stat .num{font-size:1.6em;font-weight:700}
+.stat .label{font-size:.8em;color:#888;margin-top:2px}
+.stat.streak .num{color:#f39c12}
+.stat.correct .num{color:#27ae60}
+.stat.wrong .num{color:#e74c3c}
+.stat.accuracy .num{color:#667eea}
+/* Difficulty */
+.diff-bar{display:flex;gap:10px;margin-bottom:20px;justify-content:center}
+.diff-btn{padding:10px 24px;border:none;border-radius:10px;font-size:.95em;cursor:pointer;font-weight:600;transition:all .2s;background:rgba(255,255,255,.3);color:#fff}
+.diff-btn:hover{background:rgba(255,255,255,.4)}
+.diff-btn.active{background:#fff;color:#764ba2;box-shadow:0 4px 15px rgba(0,0,0,.15)}
+/* Question card */
+.q-card{background:#fff;border-radius:16px;padding:24px;margin-bottom:20px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.q-header{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.q-name{font-size:1.4em;font-weight:700;color:#333}
+.q-formula{padding:6px 14px;border-radius:10px;background:linear-gradient(135deg,#667eea15,#764ba215);color:#764ba2;font-weight:600;font-size:.95em;border:1px solid #764ba230}
+.q-hint{color:#888;font-size:.9em;margin-top:4px;font-style:italic}
+/* Grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-bottom:20px}
+.grid-btn{padding:10px 4px;border:2px solid #e0e0e0;border-radius:10px;background:#fff;cursor:pointer;font-size:.9em;font-weight:600;color:#555;text-align:center;transition:all .15s;user-select:none}
+.grid-btn:hover{border-color:#667eea;color:#667eea;background:#f8f8ff}
+.grid-btn.selected{border-color:#667eea;background:#667eea;color:#fff}
+.grid-btn.correct{border-color:#27ae60;background:#27ae60;color:#fff}
+.grid-btn.wrong{border-color:#e74c3c;background:#e74c3c;color:#fff}
+.grid-btn.missed{border-color:#f39c12;background:#fff3cd;color:#856404}
+.grid-btn.disabled{pointer-events:none;opacity:.7}
+/* Dimension labels */
+.dim-labels{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-bottom:8px}
+.dim-label{font-size:.7em;color:#999;text-align:center;font-weight:600}
+/* Actions */
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.btn{padding:10px 24px;border:none;border-radius:10px;font-size:.95em;cursor:pointer;font-weight:600;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(102,126,234,.4)}
+.btn-secondary{background:#e0e0e0;color:#666}
+.btn-secondary:hover{background:#d0d0d0}
+.btn-success{background:#27ae60;color:#fff}
+.btn-success:hover{background:#219a52}
+.btn-warning{background:#f39c12;color:#fff}
+.btn-warning:hover{background:#e67e22}
+/* Result panel */
+.result{background:#f9f9ff;border-radius:14px;padding:20px;margin-bottom:20px;display:none;border:1px solid #e0e0ff}
+.result.show{display:block}
+.result h3{font-size:1.1em;margin-bottom:10px;color:#333}
+.result .correct-ans{color:#27ae60;font-weight:600;margin-bottom:6px}
+.result .your-ans{color:#667eea;font-weight:600;margin-bottom:6px}
+.result .detail{color:#666;font-size:.9em;line-height:1.6}
+/* History */
+.history{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.history h3{font-size:1.1em;color:#333;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.history h3 button{font-size:.8em;padding:4px 12px;border:1px solid #e0e0e0;border-radius:8px;background:#fff;cursor:pointer;color:#888}
+.history h3 button:hover{background:#f5f5f5}
+.history-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:.9em}
+.history-item:last-child{border-bottom:none}
+.history-item .hi-name{font-weight:600;min-width:60px}
+.history-item .hi-result{padding:3px 10px;border-radius:8px;font-size:.8em;font-weight:600}
+.history-item .hi-result.ok{background:#d4edda;color:#155724}
+.history-item .hi-result.fail{background:#f8d7da;color:#721c24}
+.history-item .hi-time{color:#aaa;margin-left:auto;font-size:.8em}
+.empty-history{color:#aaa;text-align:center;padding:20px;font-size:.9em}
+@media(max-width:600px){
+h1{font-size:1.3em}
+.grid{grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}
+.q-name{font-size:1.2em}
+}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">&#8592; 返回首页</a>
+<h1>脉象自测题</h1>
+<div class="container">
+<div class="stats">
+<div class="stat streak"><div class="num" id="streakNum">0</div><div class="label">连击</div></div>
+<div class="stat correct"><div class="num" id="correctNum">0</div><div class="label">正确</div></div>
+<div class="stat wrong"><div class="num" id="wrongNum">0</div><div class="label">错误</div></div>
+<div class="stat accuracy"><div class="num" id="accNum">-</div><div class="label">准确率</div></div>
+</div>
+
+<div class="diff-bar">
+<button class="diff-btn active" onclick="setDifficulty('basic')">基础 (6脉)</button>
+<button class="diff-btn" onclick="setDifficulty('mid')">中级 (8脉)</button>
+<button class="diff-btn" onclick="setDifficulty('adv')">高级 (20脉)</button>
+</div>
+
+<div class="q-card" id="questionCard">
+<div class="q-header">
+<span class="q-name" id="qName">--</span>
+<span class="q-formula" id="qFormula">--</span>
+</div>
+<p class="q-hint" id="qHint"></p>
+</div>
+
+<div class="dim-labels" id="dimLabels"></div>
+<div class="grid" id="grid"></div>
+
+<div class="actions">
+<button class="btn btn-primary" id="btnSubmit" onclick="submitAnswer()">提交答案</button>
+<button class="btn btn-warning" id="btnShow" onclick="showAnswer()" style="display:none">看答案</button>
+<button class="btn btn-success" id="btnNext" onclick="nextQuestion()">下一题</button>
+</div>
+
+<div class="result" id="resultPanel">
+<h3 id="resultTitle"></h3>
+<div class="correct-ans" id="resultCorrect"></div>
+<div class="your-ans" id="resultYours"></div>
+<div class="detail" id="resultDetail"></div>
+</div>
+
+<div class="history">
+<h3>答题历史 <button onclick="clearHistory()">清空</button></h3>
+<div id="historyList"><div class="empty-history">暂无答题记录</div></div>
+</div>
+</div>
+
+<script>
+const dimensions = ['A','B','C','D','E','F','G','H','I','J'];
+const dimNames = {A:'深度',B:'力度',C:'频率',D:'节律',E:'宽度',F:'长度',G:'紧张度',H:'流利度',I:'充盈度',J:'均匀度'};
+const allCodes = [];
+dimensions.forEach(d => { for(let i=1;i<=3;i++) allCodes.push(d+i); });
+
+const pulseDB = {
+  basic: [
+    {name:'浮脉', formula:'AA', hint:'轻取即得，重按减弱', answer:['AA']},
+    {name:'沉脉', formula:'AB', hint:'轻取不应，重按始得', answer:['AB']},
+    {name:'伏脉', formula:'AC', hint:'重按推筋着骨始得', answer:['AC']},
+    {name:'迟脉', formula:'CA', hint:'一息不足四至', answer:['CA']},
+    {name:'数脉', formula:'CC', hint:'一息五至以上', answer:['CC']},
+    {name:'疾脉', formula:'CD', hint:'一息七八至', answer:['CD']}
+  ],
+  mid: [
+    {name:'滑脉', formula:'{HA}+IB+(CC)', hint:'往来流利，如珠走盘', answer:['HA','IB','CC']},
+    {name:'涩脉', formula:'{HB}+JA+EB+(DA)+(BA)', hint:'往来艰涩，如刀刮竹', answer:['HB','JA','EB','DA','BA']},
+    {name:'弦脉', formula:'{GA}+BB+(IB)', hint:'端直以长，如按琴弦', answer:['GA','BB','IB']},
+    {name:'细脉', formula:'{EB}+(GB)+(IB)', hint:'脉体细小，应指明显', answer:['EB','GB','IB']},
+    {name:'洪脉', formula:'{EA}+JB+IB+(AA)+(CC)', hint:'脉体宽大，充实有力', answer:['EA','JB','IB','AA','CC']},
+    {name:'弱脉', formula:'GB+AB+(EB)+(IA)', hint:'沉细而软，应指无力', answer:['GB','AB','EB','IA']},
+    {name:'紧脉', formula:'{FA}+IB+(BB)+(JB)+(CC)', hint:'脉来绷紧，如转绳索', answer:['FA','IB','BB','JB','CC']},
+    {name:'缓脉', formula:'{CB}+JA+(IA)', hint:'一息四至，来去缓怠', answer:['CB','JA','IA']}
+  ],
+  adv: [
+    {name:'虚脉', formula:'{IA}+GB+(EA)+(AA)', hint:'三部脉举按皆无力', answer:['IA','GB','EA','AA']},
+    {name:'实脉', formula:'{IB}+GA+(EA)+(BB)', hint:'三部脉举按皆有力', answer:['IB','GA','EA','BB']},
+    {name:'短脉', formula:'{BA}+HB+(IA)+(CA)+(JA)', hint:'首尾俱短，不及本位', answer:['BA','HB','IA','CA','JA']},
+    {name:'长脉', formula:'{BB}+IB+(EA)+(AB)+(CC)', hint:'脉体过长，超出本位', answer:['BB','IB','EA','AB','CC']},
+    {name:'大脉', formula:'{EA}+BB+(JA)+(IB)', hint:'脉体宽大，但无汹涌之势', answer:['EA','BB','JA','IB']},
+    {name:'濡脉', formula:'{GB}+AA+(EB)+(IA)', hint:'浮细而软，如帛在水中', answer:['GB','AA','EB','IA']},
+    {name:'代脉', formula:'{DB}+CA+(IA)+(DA)+(CB)', hint:'脉来一止，止有定数', answer:['DB','CA','IA','DA','CB']},
+    {name:'芤脉', formula:'{FB}+AA+(EA)+(GB)+(IA)', hint:'浮大中空，如按葱管', answer:['FB','AA','EA','GB','IA']},
+    {name:'散脉', formula:'AA+DA+(IA)+(FB)+(EA)', hint:'浮散无根，至数不齐', answer:['AA','DA','IA','FB','EA']},
+    {name:'牢脉', formula:'AB+BB+(IB)+(EA)+(GA)', hint:'沉取实大弦长', answer:['AB','BB','IB','EA','GA']},
+    {name:'动脉', formula:'{BA}+HA+(CC)+(IB)+(DA)', hint:'滑数而短，如豆跳动', answer:['BA','HA','CC','IB','DA']},
+    {name:'微脉', formula:'EB+IA+(GB)+(AA)', hint:'极细极软，按之欲绝', answer:['EB','IA','GB','AA']},
+    {name:'革脉', formula:'GA+AA+(FB)+(EA)+(IA)', hint:'浮大中空，如按鼓皮', answer:['GA','AA','FB','EA','IA']},
+    {name:'结脉', formula:'{DA}+CA+(JA)+(DB)+(CB)', hint:'迟而时止，止无定数', answer:['DA','CA','JA','DB','CB']},
+    {name:'促脉', formula:'{DA}+CC+(JB)+(DB)', hint:'数而时止，止无定数', answer:['DA','CC','JB','DB']},
+    {name:'平脉', formula:'(CB)+(AD)+(BC)+(CE)+(DC)+(EC)+(FC)+(GC)+(HC)+(JC)+(IC)', hint:'和缓有力，一息四至', answer:['CB','AD','BC','CE','DC','EC','FC','GC','HC','JC','IC']}
+  ]
+};
+
+let currentDiff = 'basic';
+let currentQ = null;
+let selected = new Set();
+let answered = false;
+let streak = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let history = [];
+
+function loadStats() {
+  try {
+    const s = JSON.parse(localStorage.getItem('pulseQuizStats') || '{}');
+    streak = s.streak || 0;
+    correctCount = s.correct || 0;
+    wrongCount = s.wrong || 0;
+  } catch(e) {}
+  try {
+    history = JSON.parse(localStorage.getItem('pulseQuizHistory') || '[]');
+  } catch(e) { history = []; }
+}
+
+function saveStats() {
+  localStorage.setItem('pulseQuizStats', JSON.stringify({streak, correct: correctCount, wrong: wrongCount}));
+}
+
+function saveHistory() {
+  localStorage.setItem('pulseQuizHistory', JSON.stringify(history.slice(0, 20)));
+}
+
+function updateStats() {
+  document.getElementById('streakNum').textContent = streak;
+  document.getElementById('correctNum').textContent = correctCount;
+  document.getElementById('wrongNum').textContent = wrongCount;
+  const total = correctCount + wrongCount;
+  document.getElementById('accNum').textContent = total > 0 ? Math.round(correctCount / total * 100) + '%' : '-';
+}
+
+function setDifficulty(d) {
+  currentDiff = d;
+  document.querySelectorAll('.diff-btn').forEach((b, i) => {
+    b.classList.toggle('active', ['basic','mid','adv'][i] === d);
+  });
+  nextQuestion();
+}
+
+function getPool() {
+  let pool = [...pulseDB.basic];
+  if (currentDiff === 'mid' || currentDiff === 'adv') pool = pool.concat(pulseDB.mid);
+  if (currentDiff === 'adv') pool = pool.concat(pulseDB.adv);
+  return pool;
+}
+
+function nextQuestion() {
+  answered = false;
+  selected.clear();
+  const pool = getPool();
+  currentQ = pool[Math.floor(Math.random() * pool.length)];
+  renderQuestion();
+  renderGrid();
+  document.getElementById('resultPanel').classList.remove('show');
+  document.getElementById('btnSubmit').style.display = '';
+  document.getElementById('btnShow').style.display = 'none';
+  updateStats();
+}
+
+function renderQuestion() {
+  document.getElementById('qName').textContent = currentQ.name;
+  document.getElementById('qFormula').textContent = currentQ.formula;
+  document.getElementById('qHint').textContent = currentQ.hint;
+}
+
+function renderDimLabels() {
+  const el = document.getElementById('dimLabels');
+  el.innerHTML = dimensions.map(d => `<div class="dim-label">${dimNames[d]}</div>`).join('');
+}
+
+function renderGrid() {
+  const el = document.getElementById('grid');
+  el.innerHTML = allCodes.map(code => {
+    let cls = 'grid-btn';
+    if (selected.has(code)) cls += ' selected';
+    if (answered) cls += ' disabled';
+    return `<div class="${cls}" onclick="toggleCode('${code}')">${code}</div>`;
+  }).join('');
+}
+
+function toggleCode(code) {
+  if (answered) return;
+  if (selected.has(code)) selected.delete(code);
+  else selected.add(code);
+  renderGrid();
+}
+
+function submitAnswer() {
+  if (answered) return;
+  answered = true;
+  const userArr = [...selected].sort();
+  const correctArr = currentQ.answer.slice().sort();
+  const isCorrect = JSON.stringify(userArr) === JSON.stringify(correctArr);
+
+  if (isCorrect) {
+    streak++;
+    correctCount++;
+  } else {
+    streak = 0;
+    wrongCount++;
+  }
+  saveStats();
+
+  // Add to history
+  history.unshift({
+    name: currentQ.name,
+    formula: currentQ.formula,
+    correct: isCorrect,
+    time: new Date().toLocaleString('zh-CN', {month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'})
+  });
+  if (history.length > 20) history = history.slice(0, 20);
+  saveHistory();
+
+  // Color grid
+  const btns = document.querySelectorAll('.grid-btn');
+  btns.forEach(btn => {
+    const code = btn.textContent;
+    if (correctArr.includes(code)) {
+      btn.classList.remove('selected');
+      btn.classList.add('correct');
+    } else if (selected.has(code)) {
+      btn.classList.remove('selected');
+      btn.classList.add('wrong');
+    }
+  });
+
+  // Show result
+  const panel = document.getElementById('resultPanel');
+  panel.classList.add('show');
+  document.getElementById('resultTitle').textContent = isCorrect ? '回答正确！' : '回答错误';
+  document.getElementById('resultTitle').style.color = isCorrect ? '#27ae60' : '#e74c3c';
+  document.getElementById('resultCorrect').textContent = '正确答案: ' + correctArr.join(', ');
+  document.getElementById('resultYours').textContent = '你的答案: ' + userArr.join(', ');
+  const missed = correctArr.filter(c => !userArr.includes(c));
+  const extra = userArr.filter(c => !correctArr.includes(c));
+  let detail = '';
+  if (isCorrect) {
+    detail = '完美匹配！所有维度代码都选对了。';
+  } else {
+    if (missed.length) detail += '遗漏: ' + missed.join(', ') + '  ';
+    if (extra.length) detail += '多选: ' + extra.join(', ');
+  }
+  document.getElementById('resultDetail').textContent = detail;
+
+  document.getElementById('btnSubmit').style.display = 'none';
+  document.getElementById('btnShow').style.display = '';
+  updateStats();
+  renderHistory();
+}
+
+function showAnswer() {
+  // Already shown after submit
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (history.length === 0) {
+    el.innerHTML = '<div class="empty-history">暂无答题记录</div>';
+    return;
+  }
+  el.innerHTML = history.map(h => `
+    <div class="history-item">
+      <span class="hi-name">${h.name}</span>
+      <span class="hi-formula" style="color:#999;font-size:.8em">${h.formula}</span>
+      <span class="hi-result ${h.correct ? 'ok' : 'fail'}">${h.correct ? '正确' : '错误'}</span>
+      <span class="hi-time">${h.time}</span>
+    </div>
+  `).join('');
+}
+
+function clearHistory() {
+  if (!confirm('确定清空答题历史？')) return;
+  history = [];
+  streak = 0;
+  correctCount = 0;
+  wrongCount = 0;
+  saveStats();
+  saveHistory();
+  updateStats();
+  renderHistory();
+}
+
+// Init
+loadStats();
+renderDimLabels();
+renderHistory();
+updateStats();
+nextQuestion();
+</script>
+</body>
+</html>

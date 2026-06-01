@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>脉诊学习 - 知医邦AI脉诊量表学习系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .hero {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+        }
+        .hero h1 { font-size: 2.2em; margin-bottom: 10px; }
+        .hero p { font-size: 1em; opacity: 0.9; max-width: 600px; margin: 0 auto 20px; }
+        .quote-box {
+            background: rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin: 20px auto;
+            max-width: 500px;
+            backdrop-filter: blur(10px);
+        }
+        .quote-box p {
+            font-style: italic;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+        .quote-box .author {
+            margin-top: 8px;
+            font-size: 0.8em;
+            opacity: 0.8;
+            text-align: right;
+        }
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .nav-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        .nav-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+        .nav-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .nav-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            margin-bottom: 12px;
+        }
+        .icon-tool { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .icon-card { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .icon-plan { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .icon-quiz { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); }
+        .icon-waves { background: linear-gradient(135deg, #34d399 0%, #10b981 100%); }
+        .nav-card h2 {
+            font-size: 1.2em;
+            color: #1f2937;
+            margin-bottom: 6px;
+        }
+        .nav-card p {
+            color: #6b7280;
+            font-size: 0.85em;
+            line-height: 1.4;
+        }
+        .nav-arrow {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            width: 32px;
+            height: 32px;
+            background: #f3f4f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            font-size: 1em;
+            transition: all 0.2s;
+        }
+        .nav-card:hover .nav-arrow {
+            background: #667eea;
+            color: white;
+        }
+        .tag {
+            display: inline-block;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7em;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        .features {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+        .feature-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            color: white;
+        }
+        .feature-item .emoji { font-size: 1.5em; margin-bottom: 6px; }
+        .feature-item h3 { font-size: 0.85em; margin-bottom: 3px; }
+        .feature-item p { font-size: 0.75em; opacity: 0.8; }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.85em;
+        }
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 1.6em; }
+            .nav-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <h1>🩺 脉诊学习系统</h1>
+            <p>基于知医邦李华渊老师公开的AI脉诊量表，系统学习中医28脉诊断方法</p>
+            
+            <div class="quote-box">
+                <p>"脉理精微，其体难辨；在心易了，指下难明"</p>
+                <div class="author">—— 《脉经·序》</div>
+            </div>
+        </div>
+
+        <div class="nav-grid">
+            <a href="tool.html" class="nav-card">
+                <div class="nav-icon icon-tool">🎯</div>
+                <h2>自测工具 <span class="tag">主力</span></h2>
+                <p>交互式10维度评分，勾选后自动算出28脉的匹配度(∈值)，含本地存档</p>
+                <div class="nav-arrow">→</div>
+            </a>
+
+            <a href="card.html" class="nav-card">
+                <div class="nav-icon icon-card">📄</div>
+                <h2>评分卡</h2>
+                <p>A4双面排版，10维度评分卡+28脉公式速查，适合打印贴在诊疗桌旁</p>
+                <div class="nav-arrow">→</div>
+            </a>
+
+            <a href="plan.html" class="nav-card">
+                <div class="nav-icon icon-plan">📚</div>
+                <h2>12周学习计划</h2>
+                <p>循序渐进的学习路径，从指法基础到临证实战，每周目标明确</p>
+                <div class="nav-arrow">→</div>
+            </a>
+
+            <a href="quiz.html" class="nav-card">
+                <div class="nav-icon icon-quiz">✏️</div>
+                <h2>自测题模式</h2>
+                <p>根据脉名反推10维度，检验掌握程度，支持基础/中级/高级三种难度</p>
+                <div class="nav-arrow">→</div>
+            </a>
+
+            <a href="waves.html" class="nav-card">
+                <div class="nav-icon icon-waves">📊</div>
+                <h2>脉象波形图</h2>
+                <p>SVG可视化理解脉象特征，包含10种常用脉的波形示意和对比分析</p>
+                <div class="nav-arrow">→</div>
+            </a>
+        </div>
+
+        <div class="features">
+            <div class="feature-item">
+                <div class="emoji">🔬</div>
+                <h3>10维度量表</h3>
+                <p>科学拆解28脉特征</p>
+            </div>
+            <div class="feature-item">
+                <div class="emoji">📱</div>
+                <h3>完全离线</h3>
+                <p>数据存本地，无需联网</p>
+            </div>
+            <div class="feature-item">
+                <div class="emoji">🎨</div>
+                <h3>可视化学习</h3>
+                <p>SVG波形直观理解</p>
+            </div>
+            <div class="feature-item">
+                <div class="emoji">📈</div>
+                <h3>进度追踪</h3>
+                <p>记录学习历程</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>基于知医邦AI脉诊量表 | 李华渊老师公开资料整理</p>
+            <p style="margin-top: 8px; font-size: 0.8em;">
+                本工具仅供学习参考，临床诊断需结合四诊合参
+            </p>
+        </div>
+    </div>
+</body>
+</html>

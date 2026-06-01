@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中医脉诊自测工具</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --c-pos:#60a5fa;--c-num:#34d399;--c-shape:#f97316;--c-force:#a78bfa;
+  --bg:#f1f5f9;--card:#fff;--text:#1e293b;--text2:#64748b;--border:#e2e8f0;
+  --green:#22c55e;--green-bg:#dcfce7;--red:#ef4444;
+  --radius:10px;--shadow:0 1px 3px rgba(0,0,0,.08);
+}
+html{font-size:16px;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;padding-bottom:2rem;
+}
+a{color:var(--text);text-decoration:none}
+button{cursor:pointer;border:none;font:inherit;border-radius:var(--radius);transition:all .2s}
+
+/* Header */
+.header{
+  background:var(--card);border-bottom:1px solid var(--border);
+  padding:.75rem 1rem;display:flex;align-items:center;gap:1rem;
+  position:sticky;top:0;z-index:100;box-shadow:var(--shadow);
+}
+.header a{font-size:.95rem;color:var(--text2);white-space:nowrap;flex-shrink:0}
+.header a:hover{color:var(--text)}
+.header h1{font-size:1.15rem;font-weight:700;flex:1;text-align:center;margin:0}
+
+/* Toolbar */
+.toolbar{
+  display:flex;gap:.5rem;padding:.75rem 1rem;justify-content:center;flex-wrap:wrap;
+}
+.toolbar button{
+  padding:.5rem 1.1rem;font-size:.875rem;font-weight:500;
+  background:var(--card);color:var(--text);border:1px solid var(--border);
+}
+.toolbar button:hover{background:#f8fafc;border-color:#cbd5e1}
+.toolbar button.primary{background:var(--c-pos);color:#fff;border-color:var(--c-pos)}
+.toolbar button.primary:hover{opacity:.9}
+
+/* Main Layout */
+.main-content{
+  display:flex;gap:1rem;padding:0 1rem 1rem;align-items:flex-start;
+}
+.dimensions-panel{flex:1;min-width:0}
+.results-panel{
+  flex:1;min-width:0;position:sticky;top:60px;
+}
+
+/* Category Card */
+.cat-card{
+  background:var(--card);border-radius:var(--radius);
+  margin-bottom:.75rem;box-shadow:var(--shadow);overflow:hidden;
+}
+.cat-header{
+  padding:.6rem .85rem;font-size:.85rem;font-weight:700;
+  display:flex;align-items:center;gap:.5rem;
+}
+.cat-header .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.cat-body{padding:.5rem .85rem .75rem}
+
+/* Dimension */
+.dim-group{margin-bottom:.65rem}
+.dim-group:last-child{margin-bottom:0}
+.dim-label{font-size:.78rem;color:var(--text2);margin-bottom:.35rem;font-weight:500}
+
+/* Option Chips */
+.options{display:flex;flex-wrap:wrap;gap:.35rem}
+.chip{
+  padding:.35rem .7rem;border-radius:20px;font-size:.8rem;
+  border:1.5px solid var(--border);background:var(--card);color:var(--text);
+  transition:all .2s;user-select:none;cursor:pointer;white-space:nowrap;
+  line-height:1.4;
+}
+.chip:hover{border-color:#94a3b8}
+.chip.active{color:#fff;font-weight:600;border-color:transparent;transform:scale(1.03)}
+.chip.active.blue{background:var(--c-pos)}
+.chip.active.green{background:var(--c-num)}
+.chip.active.orange{background:var(--c-shape)}
+.chip.active.purple{background:var(--c-force)}
+
+/* Results */
+.results-panel h2{
+  font-size:.95rem;margin-bottom:.6rem;padding:.5rem 0;
+  border-bottom:2px solid var(--border);color:var(--text);
+}
+.result-item{
+  display:flex;align-items:center;gap:.6rem;
+  padding:.45rem .6rem;border-radius:8px;margin-bottom:.35rem;
+  background:var(--card);box-shadow:var(--shadow);transition:all .3s;
+}
+.result-item.established{background:var(--green-bg);border:1px solid var(--green)}
+.result-name{
+  font-size:.82rem;font-weight:600;width:3.2rem;flex-shrink:0;text-align:center;
+}
+.result-item.established .result-name{color:#15803d}
+.result-e{
+  font-size:.78rem;width:3.2rem;flex-shrink:0;text-align:right;font-weight:500;
+  color:var(--text2);
+}
+.result-item.established .result-e{color:#15803d}
+.result-bar-wrap{
+  flex:1;height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden;
+}
+.result-bar{
+  height:100%;border-radius:4px;transition:width .4s ease;min-width:0;
+  background:var(--c-pos);
+}
+.result-item.established .result-bar{background:var(--green)}
+.result-tag{
+  font-size:.7rem;padding:.1rem .4rem;border-radius:10px;flex-shrink:0;
+  background:var(--green);color:#fff;font-weight:600;
+}
+.no-results{text-align:center;color:var(--text2);font-size:.85rem;padding:2rem 0}
+
+/* History */
+.history-section{
+  margin:0 1rem;padding:1rem;background:var(--card);
+  border-radius:var(--radius);box-shadow:var(--shadow);
+}
+.history-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:.75rem;flex-wrap:wrap;gap:.5rem;
+}
+.history-header h2{font-size:.95rem}
+.history-header button{
+  padding:.4rem .9rem;font-size:.8rem;font-weight:500;
+  background:var(--c-force);color:#fff;
+}
+.history-header button:hover{opacity:.9}
+.history-list{display:flex;flex-direction:column;gap:.5rem}
+.history-card{
+  padding:.6rem .8rem;border:1px solid var(--border);border-radius:8px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;
+}
+.history-time{font-size:.75rem;color:var(--text2);flex-shrink:0}
+.history-summary{font-size:.8rem;flex:1;min-width:100px}
+.history-top{font-weight:600;color:var(--green);font-size:.8rem}
+.history-actions{display:flex;gap:.35rem;flex-shrink:0}
+.history-actions button{
+  padding:.25rem .6rem;font-size:.75rem;border-radius:6px;
+  background:#f1f5f9;color:var(--text);border:1px solid var(--border);
+}
+.history-actions button:hover{background:#e2e8f0}
+.history-actions button.del{color:var(--red)}
+.history-actions button.del:hover{background:#fef2f2}
+.history-empty{text-align:center;color:var(--text2);font-size:.85rem;padding:1rem 0}
+
+/* Responsive */
+@media(max-width:768px){
+  .main-content{flex-direction:column}
+  .results-panel{position:static}
+  .header h1{font-size:1rem}
+  .chip{padding:.3rem .6rem;font-size:.78rem}
+}
+@media(max-width:400px){
+  .header{padding:.6rem .75rem}
+  .main-content{padding:0 .6rem .6rem}
+  .history-section{margin:0 .6rem}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <a href="index.html">&larr; 返回首页</a>
+  <h1>中医脉诊自测工具</h1>
+</header>
+
+<div class="toolbar">
+  <button class="primary" onclick="loadExample()">加载示例 (弦脉)</button>
+  <button onclick="clearAll()">清空所有</button>
+</div>
+
+<div class="main-content">
+  <div class="dimensions-panel" id="dimPanel"></div>
+  <div class="results-panel">
+    <h2>匹配结果</h2>
+    <div id="resultsList"><div class="no-results">请选择脉象特征以查看匹配结果</div></div>
+  </div>
+</div>
+
+<section class="history-section">
+  <div class="history-header">
+    <h2>历史记录</h2>
+    <button onclick="saveRecord()">保存当前记录</button>
+  </div>
+  <div class="history-list" id="historyList"><div class="history-empty">暂无历史记录</div></div>
+</section>
+
+<script>
+/* ============ DATA ============ */
+const CATEGORIES = [
+  { key:'pos',   name:'脉位', color:'#60a5fa', cls:'blue',   dims:['A','B'] },
+  { key:'num',   name:'脉数', color:'#34d399', cls:'green',  dims:['C','D'] },
+  { key:'shape', name:'脉形', color:'#f97316', cls:'orange', dims:['E','F','G'] },
+  { key:'force', name:'脉势', color:'#a78bfa', cls:'purple', dims:['H','I','J'] }
+];
+
+const DIMENSIONS = {
+  A:{ name:'深度', opts:[
+    {id:'AA',label:'浅'},{id:'AB',label:'深'},{id:'AC',label:'极深'},{id:'AD',label:'不深不浅'}
+  ]},
+  B:{ name:'长度', opts:[
+    {id:'BA',label:'短'},{id:'BB',label:'长'},{id:'BC',label:'不长不短'}
+  ]},
+  C:{ name:'频率', opts:[
+    {id:'CA',label:'慢 (<60)'},{id:'CB',label:'稍慢 (60-69)'},{id:'CC',label:'快 (90-119)'},
+    {id:'CD',label:'极快 (≥120)'},{id:'CE',label:'不快不慢 (70-89)'}
+  ]},
+  D:{ name:'节律', opts:[
+    {id:'DA',label:'不齐'},{id:'DB',label:'停顿'},{id:'DC',label:'均匀'}
+  ]},
+  E:{ name:'宽度', opts:[
+    {id:'EA',label:'宽'},{id:'EB',label:'细'},{id:'EC',label:'中'}
+  ]},
+  F:{ name:'紧度', opts:[
+    {id:'FA',label:'紧'},{id:'FB',label:'空'},{id:'FC',label:'中'}
+  ]},
+  G:{ name:'硬度', opts:[
+    {id:'GA',label:'硬'},{id:'GB',label:'软'},{id:'GC',label:'中'}
+  ]},
+  H:{ name:'流利度', opts:[
+    {id:'HA',label:'滑利'},{id:'HB',label:'艰涩'},{id:'HC',label:'中'}
+  ]},
+  I:{ name:'力度', opts:[
+    {id:'IA',label:'无力'},{id:'IB',label:'有力'},{id:'IC',label:'均衡'}
+  ]},
+  J:{ name:'坡度', opts:[
+    {id:'JA',label:'势缓'},{id:'JB',label:'势急'},{id:'JC',label:'从容和缓'}
+  ]}
+};
+
+const PULSES = [
+  {name:'浮脉', formula:'AA'},
+  {name:'沉脉', formula:'AB'},
+  {name:'伏脉', formula:'AC'},
+  {name:'迟脉', formula:'CA'},
+  {name:'数脉', formula:'CC'},
+  {name:'疾脉', formula:'CD'},
+  {name:'缓脉', formula:'{CB}+JA+(IA)'},
+  {name:'滑脉', formula:'{HA}+IB+(CC)'},
+  {name:'涩脉', formula:'{HB}+JA+EB+(DA)+(BA)'},
+  {name:'虚脉', formula:'{IA}+GB+(EA)+(AA)'},
+  {name:'实脉', formula:'{IB}+GA+(EA)+(BB)'},
+  {name:'短脉', formula:'{BA}+HB+(IA)+(CA)+(JA)'},
+  {name:'长脉', formula:'{BB}+IB+(EA)+(AB)+(CC)'},
+  {name:'大脉', formula:'{EA}+BB+(JA)+(IB)'},
+  {name:'细脉', formula:'{EB}+IA+(AB)'},
+  {name:'弦脉', formula:'{GA}+BB+(IB)'},
+  {name:'濡脉', formula:'{GB}+AA+(EB)+(IA)'},
+  {name:'代脉', formula:'{DB}+CA+(IA)+(DA)+(CB)'},
+  {name:'芤脉', formula:'{FB}+AA+(EA)+(GB)+(IA)'},
+  {name:'散脉', formula:'AA+DA+(IA)+(FB)+(EA)'},
+  {name:'牢脉', formula:'AB+BB+(IB)+(EA)+(GA)'},
+  {name:'动脉', formula:'{BA}+HA+(CC)+(IB)+(DA)'},
+  {name:'弱脉', formula:'GB+AB+(EB)+(IA)'},
+  {name:'微脉', formula:'EB+IA+(GB)+(AA)'},
+  {name:'洪脉', formula:'{EA}+JB+IB+(AA)+(CC)'},
+  {name:'紧脉', formula:'{FA}+IB+(BB)+(JB)+(CC)'},
+  {name:'革脉', formula:'GA+AA+(FB)+(EA)+(IA)'},
+  {name:'结脉', formula:'{DA}+CA+(JA)+(DB)+(CB)'},
+  {name:'促脉', formula:'{DA}+CC+(JB)+(DB)'},
+  {name:'平脉', formula:'(CB)+(AD)+(BC)+(CE)+(DC)+(EC)+(FC)+(GC)+(HC)+(JC)+(IC)'}
+];
+
+/* ============ STATE ============ */
+let selected = new Set();
+
+/* ============ FORMULA PARSER ============ */
+function parseFormula(str) {
+  const parts = str.split('+');
+  return parts.map(p => {
+    const t = p.trim();
+    if (t.startsWith('{') && t.endsWith('}')) return { id: t.slice(1,-1), w: 2 };
+    if (t.startsWith('(') && t.endsWith(')')) return { id: t.slice(1,-1), w: 0.5 };
+    return { id: t, w: 1 };
+  });
+}
+
+/* ============ CALCULATION ============ */
+function calcE(pulse) {
+  const feats = parseFormula(pulse.formula);
+  let posW = 0, posN = 0, negN = 0;
+  const seenDims = new Set();
+
+  for (const f of feats) {
+    if (selected.has(f.id)) { posW += f.w; posN++; }
+    const dim = f.id.charAt(0);
+    if (!seenDims.has(dim)) {
+      seenDims.add(dim);
+      for (const o of DIMENSIONS[dim].opts) {
+        if (o.id !== f.id && selected.has(o.id)) negN++;
+      }
+    }
+  }
+  return (posW - negN) / (posN + negN + 1.5);
+}
+
+function calcAll() {
+  return PULSES.map(p => ({ name: p.name, e: calcE(p) }))
+    .sort((a, b) => b.e - a.e);
+}
+
+/* ============ RENDERING ============ */
+function getCatCls(dimKey) {
+  for (const c of CATEGORIES) if (c.dims.includes(dimKey)) return c.cls;
+  return '';
+}
+
+function renderDimensions() {
+  const panel = document.getElementById('dimPanel');
+  let html = '';
+  for (const cat of CATEGORIES) {
+    html += '<div class="cat-card">';
+    html += '<div class="cat-header"><span class="dot" style="background:'+cat.color+'"></span>'+cat.name+'</div>';
+    html += '<div class="cat-body">';
+    for (const dk of cat.dims) {
+      const dim = DIMENSIONS[dk];
+      html += '<div class="dim-group">';
+      html += '<div class="dim-label">'+dim.name+' '+dk+'</div>';
+      html += '<div class="options">';
+      for (const o of dim.opts) {
+        const active = selected.has(o.id) ? ' active '+cat.cls : '';
+        html += '<span class="chip'+active+'" data-id="'+o.id+'" onclick="toggleOpt(\''+o.id+'\')">'+o.label+'</span>';
+      }
+      html += '</div></div>';
+    }
+    html += '</div></div>';
+  }
+  panel.innerHTML = html;
+}
+
+function renderResults() {
+  const el = document.getElementById('resultsList');
+  if (selected.size === 0) {
+    el.innerHTML = '<div class="no-results">请选择脉象特征以查看匹配结果</div>';
+    return;
+  }
+  const results = calcAll();
+  let html = '';
+  for (const r of results) {
+    const est = r.e >= 1;
+    const barW = Math.max(0, Math.min(r.e / 1.2 * 100, 100));
+    html += '<div class="result-item'+(est?' established':'')+'">';
+    html += '<span class="result-name">'+r.name+'</span>';
+    html += '<div class="result-bar-wrap"><div class="result-bar" style="width:'+barW.toFixed(1)+'%"></div></div>';
+    html += '<span class="result-e">'+r.e.toFixed(2)+'</span>';
+    if (est) html += '<span class="result-tag">成立</span>';
+    html += '</div>';
+  }
+  el.innerHTML = html;
+}
+
+/* ============ ACTIONS ============ */
+function toggleOpt(id) {
+  if (selected.has(id)) selected.delete(id); else selected.add(id);
+  renderDimensions();
+  renderResults();
+}
+
+function clearAll() {
+  selected.clear();
+  renderDimensions();
+  renderResults();
+}
+
+function loadExample() {
+  selected.clear();
+  selected.add('GA');
+  selected.add('BB');
+  selected.add('IB');
+  renderDimensions();
+  renderResults();
+}
+
+/* ============ HISTORY ============ */
+const HIST_KEY = 'pulse-tool-history';
+const MAX_HIST = 20;
+
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; }
+  catch(e) { return []; }
+}
+
+function setHistory(arr) {
+  localStorage.setItem(HIST_KEY, JSON.stringify(arr));
+}
+
+function saveRecord() {
+  if (selected.size === 0) { alert('请先选择脉象特征再保存'); return; }
+  const results = calcAll();
+  const top = results[0];
+  const hist = getHistory();
+  hist.unshift({
+    id: Date.now(),
+    time: new Date().toLocaleString('zh-CN'),
+    opts: Array.from(selected),
+    topName: top.name,
+    topE: top.e
+  });
+  if (hist.length > MAX_HIST) hist.length = MAX_HIST;
+  setHistory(hist);
+  renderHistory();
+}
+
+function restoreRecord(id) {
+  const hist = getHistory();
+  const rec = hist.find(h => h.id === id);
+  if (!rec) return;
+  selected.clear();
+  rec.opts.forEach(o => selected.add(o));
+  renderDimensions();
+  renderResults();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function deleteRecord(id) {
+  let hist = getHistory();
+  hist = hist.filter(h => h.id !== id);
+  setHistory(hist);
+  renderHistory();
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  const hist = getHistory();
+  if (hist.length === 0) {
+    el.innerHTML = '<div class="history-empty">暂无历史记录</div>';
+    return;
+  }
+  let html = '';
+  for (const h of hist) {
+    html += '<div class="history-card">';
+    html += '<span class="history-time">'+h.time+'</span>';
+    html += '<span class="history-summary">['+h.opts.join(', ')+']</span>';
+    html += '<span class="history-top">'+h.topName+' ('+h.topE.toFixed(2)+')</span>';
+    html += '<span class="history-actions">';
+    html += '<button onclick="restoreRecord('+h.id+')">还原</button>';
+    html += '<button class="del" onclick="deleteRecord('+h.id+')">删除</button>';
+    html += '</span></div>';
+  }
+  el.innerHTML = html;
+}
+
+/* ============ INIT ============ */
+renderDimensions();
+renderResults();
+renderHistory();
+</script>
+</body>
+</html>

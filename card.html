@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知医邦 AI 中医脉诊量表 - 评分卡</title>
+<style>
+/* ===== Reset & Base ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 11pt; }
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "SimSun", sans-serif;
+  color: #222;
+  background: #f5f5f5;
+  line-height: 1.5;
+}
+
+/* ===== Screen-only back link ===== */
+.back-link {
+  position: fixed; top: 8px; left: 12px; z-index: 999;
+  font-size: 10pt; color: #555; text-decoration: none;
+  background: #e8e8e8; padding: 2px 8px; border-radius: 3px;
+}
+.back-link:hover { background: #ddd; }
+
+/* ===== Page containers ===== */
+.page {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 10px auto;
+  padding: 12mm 14mm 10mm 14mm;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  position: relative;
+}
+
+/* ===== Typography ===== */
+h1 {
+  font-size: 18pt; text-align: center; margin-bottom: 2px;
+  letter-spacing: 2px; color: #1a1a1a;
+}
+.subtitle {
+  text-align: center; font-size: 9.5pt; color: #666;
+  margin-bottom: 10px; letter-spacing: 0.5px;
+}
+h2 {
+  font-size: 13pt; text-align: center; margin-bottom: 6px;
+  color: #1a1a1a; border-bottom: 2px solid #333;
+  padding-bottom: 4px; display: inline-block;
+}
+h2.center { display: block; text-align: center; }
+
+/* ===== Instruction boxes ===== */
+.instruction {
+  background: #f9f9f0; border: 1px solid #d4d4b8;
+  border-radius: 4px; padding: 6px 10px; margin-bottom: 8px;
+  font-size: 9.5pt; line-height: 1.6; color: #444;
+}
+.instruction strong { color: #333; }
+
+/* ===== Category colors ===== */
+.cat-pos   { background: #dbeafe; border-left: 4px solid #3b82f6; } /* blue - 脉位 */
+.cat-freq  { background: #dcfce7; border-left: 4px solid #22c55e; } /* green - 脉数 */
+.cat-shape { background: #ffedd5; border-left: 4px solid #f97316; } /* orange - 脉形 */
+.cat-force { background: #f3e8ff; border-left: 4px solid #a855f7; } /* purple - 脉势 */
+
+.cat-pos .cat-label   { color: #1d4ed8; }
+.cat-freq .cat-label  { color: #15803d; }
+.cat-shape .cat-label { color: #c2410c; }
+.cat-force .cat-label { color: #7e22ce; }
+
+/* ===== Dimension table ===== */
+.dim-table {
+  width: 100%; border-collapse: collapse; margin-bottom: 8px;
+  font-size: 10pt;
+}
+.dim-table th {
+  padding: 4px 6px; text-align: left; font-size: 9.5pt;
+  border-bottom: 2px solid #999;
+}
+.dim-table td {
+  padding: 3px 5px; vertical-align: top;
+}
+.dim-table .dim-label {
+  font-weight: bold; white-space: nowrap; width: 52px;
+  font-size: 9.5pt;
+}
+.dim-table .opt-group { margin-bottom: 2px; }
+.dim-table .opt {
+  display: inline-block; margin-right: 8px; white-space: nowrap;
+  font-size: 10pt; cursor: default;
+}
+.dim-table .opt .circle {
+  display: inline-block; width: 14px; height: 14px;
+  border: 1.5px solid #666; border-radius: 50%;
+  margin-right: 1px; vertical-align: middle;
+  position: relative; top: -1px;
+}
+.dim-table .opt .code {
+  font-weight: bold; margin-right: 1px; font-size: 9.5pt;
+}
+
+/* ===== Score record row ===== */
+.score-record {
+  border: 2px solid #333; border-radius: 4px;
+  padding: 8px 12px; margin-top: 8px;
+  font-size: 10.5pt; line-height: 2;
+}
+.score-record span { font-weight: bold; margin-right: 2px; }
+.score-record input {
+  width: 52px; border: none; border-bottom: 1px solid #333;
+  font-size: 10.5pt; text-align: center; margin-right: 12px;
+  font-family: inherit;
+}
+
+/* ===== Page 2: Formula tables ===== */
+.formula-section { margin-bottom: 10px; }
+.formula-section h3 {
+  font-size: 11pt; margin-bottom: 4px; padding-bottom: 2px;
+  border-bottom: 1px solid #ccc;
+}
+.formula-table {
+  width: 100%; border-collapse: collapse; font-size: 9.5pt;
+  margin-bottom: 6px;
+}
+.formula-table th {
+  background: #eee; padding: 3px 5px; text-align: left;
+  font-size: 9pt; border: 1px solid #bbb;
+}
+.formula-table td {
+  padding: 3px 5px; border: 1px solid #ccc;
+  vertical-align: top; line-height: 1.45;
+}
+.formula-table .pulse-name {
+  font-weight: bold; white-space: nowrap; width: 40px;
+}
+.formula-table .formula {
+  font-family: "Courier New", monospace; font-size: 9pt;
+  word-break: break-all;
+}
+.formula-table .meaning {
+  font-size: 8.5pt; color: #555;
+}
+/* Highlight main symptoms {XX} */
+.formula .main { color: #c0392b; font-weight: bold; }
+.formula .accomp { color: #2980b9; }
+
+/* ===== Algorithm box ===== */
+.algo-box {
+  background: #f0f4ff; border: 1.5px solid #6b7db3;
+  border-radius: 4px; padding: 8px 12px;
+  font-size: 9.5pt; line-height: 1.7;
+}
+.algo-box .formula-mark {
+  font-family: "Courier New", monospace; font-weight: bold;
+}
+.algo-box strong { color: #1a1a1a; }
+
+/* ===== Legend ===== */
+.legend {
+  font-size: 8.5pt; color: #555; margin-bottom: 6px;
+  line-height: 1.6;
+}
+.legend .main { color: #c0392b; font-weight: bold; }
+.legend .accomp { color: #2980b9; }
+
+/* ===== Footer ===== */
+.page-footer {
+  text-align: center; font-size: 8pt; color: #999;
+  margin-top: 6px; border-top: 1px solid #ddd; padding-top: 3px;
+}
+
+/* ===== PRINT STYLES ===== */
+@media print {
+  @page {
+    size: A4;
+    margin: 8mm;
+  }
+  body {
+    background: #fff;
+    font-size: 10pt;
+  }
+  .back-link { display: none !important; }
+  .page {
+    width: 100%; margin: 0; padding: 0;
+    box-shadow: none; min-height: auto;
+    page-break-after: always;
+  }
+  .page:last-child { page-break-after: auto; }
+  h1 { font-size: 16pt; }
+  .dim-table { font-size: 9.5pt; }
+  .dim-table .opt { font-size: 9.5pt; }
+  .formula-table { font-size: 9pt; }
+  .formula-table .meaning { font-size: 8pt; }
+  .score-record input {
+    border-bottom: 1px solid #333;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Screen-only back link -->
+<a href="index.html" class="back-link">&larr; 返回首页</a>
+
+<!-- ==================== PAGE 1: 10-Dimension Scoring Card ==================== -->
+<div class="page" id="page1">
+
+  <h1>知医邦 AI 中医脉诊量表</h1>
+  <p class="subtitle">把脉评分卡 &middot; Page 1/2 &middot; 10维度脉象特征评分</p>
+
+  <div class="instruction">
+    <strong>使用说明：</strong>中指定关（桡骨茎突最高处），食指寸，无名指尺，三指并拢，根据指下感觉在下表对应选项上画圈&check;。完成10个维度后，翻到Page 2对照公式即可推断脉象。
+  </div>
+
+  <div class="instruction">
+    <strong>把脉指法说明：</strong>中指触摸桡骨茎突最高处（手心朝上近腕关节一个骨骼上的突起），切向寻脉，稍感跳动后，食中无名三指自然并拢一起上，依次轻按（浮）、中按、重按（沉）体会指感。
+  </div>
+
+  <!-- ===== Category 1: 脉位 (Blue) ===== -->
+  <table class="dim-table">
+    <tr class="cat-pos">
+      <td colspan="4" class="cat-label" style="padding:4px 6px;">
+        <span class="cat-label" style="font-size:11pt;">&#9632; 脉位</span>
+      </td>
+    </tr>
+    <tr>
+      <td class="dim-label">A 深度</td>
+      <td>
+        <span class="opt"><span class="code">AA</span>浅 <span class="circle"></span></span>
+        <span class="opt"><span class="code">AB</span>深 <span class="circle"></span></span>
+        <span class="opt"><span class="code">AC</span>极深 <span class="circle"></span></span>
+        <span class="opt"><span class="code">AD</span>不深不浅 <span class="circle"></span></span>
+      </td>
+    </tr>
+    <tr>
+      <td class="dim-label">B 长度</td>
+      <td>
+        <span class="opt"><span class="code">BA</span>短 <span class="circle"></span></span>
+        <span class="opt"><span class="code">BB</span>长 <span class="circle"></span></span>
+        <span class="opt"><span class="code">BC</span>不长不短 <span class="circle"></span></span>
+      </td>
+    </tr>
+  </table>
+
+  <!-- ===== Category 2: 脉数 (Green) ===== -->
+  <table class="dim-table">
+    <tr class="cat-freq">
+      <td colspan="4" class="cat-label" style="padding:4px 6px;">
+        <span class="cat-label" style="font-size:11pt;">&#9632; 脉数</span>
+      </td>
+    </tr>
+    <tr>
+      <td class="dim-label">C 频率</td>
+      <td>
+        <span class="opt"><span class="code">CA</span>慢&lt;60 <span class="circle"></span></span>
+        <span class="opt"><span class="code">CB</span>稍慢60-69 <span class="circle"></span></span>
+        <span class="opt"><span class="code">CC</span>快90-119 <span class="circle"></span></span>
+        <span class="opt"><span class="code">CD</span>极快&ge;120 <span class="circle"></span></span>
+        <span class="opt"><span class="code">CE</span>不快不慢70-89 <span class="circle"></span></span>
+      </td>
+    </tr>
+    <tr>
+      <td class="dim-label">D 节律</td>
+      <td>
+        <span class="opt"><span class="code">DA</span>不齐 <span class="circle"></span></span>
+        <span class="opt"><span class="code">DB</span>停顿 <span class="circle"></span></span>
+        <span class="opt"><span class="code">DC</span>均匀 <span class="circle"></span></span>
+      </td>
+    </tr>
+  </table>
+
+  <!-- ===== Category 3: 脉形 (Orange) ===== -->
+  <table class="dim-table">
+    <tr class="cat-shape">
+      <td colspan="4" class="cat-label" style="padding:4px 6px;">
+        <span class="cat-label" style="font-size:11pt;">&#9632; 脉形</span>
+      </td>
+    </tr>
+    <tr>
+      <td class="dim-label">E 宽度</td>
+      <td>
+        <span class="opt"><span class="code">EA</span>宽 <span class="circle"></span></span>
+        <span class="opt"><span class="code">EB</span>细 <span class="circle"></span></span>
+        <span class="opt"><span class="code">EC</span>中 <span class="circle"></span></span>
+      </td>
+    </tr>
+    <tr>
+      <td class="dim-label">F 紧度</td>
+      <td>
+        <span class="opt"><span class="code">FA</span>紧 <span class="circle"></span></span>
+        <span class="opt"><span class="code">FB</span>空 <span class="circle"></span></span>
+        <span class="opt"><span class="code">FC</span>中 <span class="circle"></span></span>
+      </td>
+    </tr>
+    <tr>
+      <td class="dim-label">G 硬度</td>
+      <td>
+        <span class="opt"><span class="code">GA</span>硬 <span class="circle"></span></span>
+        <span class="opt"><span class="code">GB</span>软 <span class="circle"></span></span>
+        <span class="opt"><span class="code">GC</span>中 <span class="circle"></span></span>
+      </td>
+    </tr>
+  </table>
+
+  <!-- ===== Category 4: 脉势 (Purple) ===== -->
+  <table class="dim-table">
+    <tr class="cat-force">
+      <td colspan="4" class="cat-label" style="padding:4px 6px;">
+        <span class="cat-label" style="font-size:11pt;">&#9632; 脉势</span>
+      </td>
+    </tr>
+    <tr>
+      <td class="dim-label">H 流利度</td>
+      <td>
+        <span class="opt"><span class="code">HA</span>滑利 <span class="circle"></span></span>
+        <span class="opt"><span class="code">HB</span>艰涩 <span class="circle"></span></span>
+        <span class="opt"><span class="code">HC</span>中 <span class="circle"></span></span>
+      </td>
+    </tr>
+    <tr>
+      <td class="dim-label">I 力度</td>
+      <td>
+        <span class="opt"><span class="code">IA</span>无力 <span class="circle"></span></span>
+        <span class="opt"><span class="code">IB</span>有力 <span class="circle"></span></span>
+        <span class="opt"><span class="code">IC</span>均衡 <span class="circle"></span></span>
+      </td>
+    </tr>
+    <tr>
+      <td class="dim-label">J 坡度</td>
+      <td>
+        <span class="opt"><span class="code">JA</span>势缓 <span class="circle"></span></span>
+        <span class="opt"><span class="code">JB</span>势急 <span class="circle"></span></span>
+        <span class="opt"><span class="code">JC</span>从容和缓 <span class="circle"></span></span>
+      </td>
+    </tr>
+  </table>
+
+  <!-- ===== Score Record ===== -->
+  <div class="score-record">
+    <strong>评分记录：</strong><br>
+    <span>A深度</span><input type="text" placeholder="___">
+    <span>B长度</span><input type="text" placeholder="___">
+    <span>C频率</span><input type="text" placeholder="___">
+    <span>D节律</span><input type="text" placeholder="___">
+    <span>E宽度</span><input type="text" placeholder="___">
+    <span>F紧度</span><input type="text" placeholder="___">
+    <span>G硬度</span><input type="text" placeholder="___">
+    <span>H流利</span><input type="text" placeholder="___">
+    <span>I力度</span><input type="text" placeholder="___">
+    <span>J坡度</span><input type="text" placeholder="___">
+  </div>
+
+  <div class="page-footer">知医邦 AI 中医脉诊量表 &copy; 2025 &middot; Page 1/2</div>
+</div>
+
+<!-- ==================== PAGE 2: 28-Pulse Formula Reference ==================== -->
+<div class="page" id="page2">
+
+  <h1>知医邦 &middot; 28脉公式速查</h1>
+  <p class="subtitle">Page 2/2 &middot; 公式对照 &middot; 算法说明</p>
+
+  <!-- Legend -->
+  <div class="legend">
+    <strong>公式标记说明：</strong>
+    <span class="main">{XX}</span> 主症（权重&times;2）&emsp;
+    <span class="accomp">(XX)</span> 伴随症（权重&times;0.5）&emsp;
+    XX 一般特征（权重&times;1）
+  </div>
+
+  <!-- ===== Single Pulses ===== -->
+  <div class="formula-section">
+    <h3>单脉（6个）</h3>
+    <table class="formula-table">
+      <tr>
+        <th style="width:42px;">脉名</th>
+        <th style="width:60px;">公式</th>
+        <th>临床意义</th>
+      </tr>
+      <tr>
+        <td class="pulse-name">浮脉</td>
+        <td class="formula">AA</td>
+        <td class="meaning">表证，主外感初起；亦见于虚阳外越</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">沉脉</td>
+        <td class="formula">AB</td>
+        <td class="meaning">里证，主里证、郁结；亦见于正常胖人</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">伏脉</td>
+        <td class="formula">AC</td>
+        <td class="meaning">邪闭、厥证、痛极；脉伏而不见</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">迟脉</td>
+        <td class="formula">CA</td>
+        <td class="meaning">寒证，主寒凝、阳虚；亦见于正常人</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">数脉</td>
+        <td class="formula">CC</td>
+        <td class="meaning">热证，主热盛、阴虚火旺；亦见于运动后</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">疾脉</td>
+        <td class="formula">CD</td>
+        <td class="meaning">阳极阴竭，主元气将脱、急性热病极期</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ===== Compound Pulses ===== -->
+  <div class="formula-section">
+    <h3>复合脉（22个）</h3>
+    <table class="formula-table">
+      <tr>
+        <th style="width:42px;">脉名</th>
+        <th style="width:200px;">公式</th>
+        <th>临床意义</th>
+      </tr>
+      <tr>
+        <td class="pulse-name">缓脉</td>
+        <td class="formula"><span class="main">{CB}</span>+JA+<span class="accomp">(IA)</span></td>
+        <td class="meaning">湿证、脾虚；正常脉亦从容和缓</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">滑脉</td>
+        <td class="formula"><span class="main">{HA}</span>+IB+<span class="accomp">(CC)</span></td>
+        <td class="meaning">痰湿、食积、妊娠、实热</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">涩脉</td>
+        <td class="formula"><span class="main">{HB}</span>+JA+EB+<span class="accomp">(DA)</span>+<span class="accomp">(BA)</span></td>
+        <td class="meaning">血瘀、精亏、气滞血少</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">虚脉</td>
+        <td class="formula"><span class="main">{IA}</span>+GB+<span class="accomp">(EA)</span>+<span class="accomp">(AA)</span></td>
+        <td class="meaning">气血两虚，主诸虚劳损</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">实脉</td>
+        <td class="formula"><span class="main">{IB}</span>+GA+<span class="accomp">(EA)</span>+<span class="accomp">(BB)</span></td>
+        <td class="meaning">实证，主邪气盛、正气不虚</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">短脉</td>
+        <td class="formula"><span class="main">{BA}</span>+HB+<span class="accomp">(IA)</span>+<span class="accomp">(CA)</span>+<span class="accomp">(JA)</span></td>
+        <td class="meaning">气虚、气郁；有力为气郁，无力为气虚</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">长脉</td>
+        <td class="formula"><span class="main">{BB}</span>+IB+<span class="accomp">(EA)</span>+<span class="accomp">(AB)</span>+<span class="accomp">(CC)</span></td>
+        <td class="meaning">气有余、阳热内盛；亦见于正常健康人</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">大脉</td>
+        <td class="formula"><span class="main">{EA}</span>+BB+<span class="accomp">(JA)</span>+<span class="accomp">(IB)</span></td>
+        <td class="meaning">邪盛、病进；大而有力为实，大而无力为虚</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">细脉</td>
+        <td class="formula"><span class="main">{EB}</span>+IA+<span class="accomp">(AB)</span></td>
+        <td class="meaning">气血两虚、湿邪</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">弦脉</td>
+        <td class="formula"><span class="main">{GA}</span>+BB+<span class="accomp">(IB)</span></td>
+        <td class="meaning">肝胆病、疼痛、痰饮、疟疾</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">濡脉</td>
+        <td class="formula"><span class="main">{GB}</span>+AA+<span class="accomp">(EB)</span>+<span class="accomp">(IA)</span></td>
+        <td class="meaning">虚证、湿证，主气血不足、湿邪困脾</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">代脉</td>
+        <td class="formula"><span class="main">{DB}</span>+CA+<span class="accomp">(IA)</span>+<span class="accomp">(DA)</span>+<span class="accomp">(CB)</span></td>
+        <td class="meaning">脏气衰微、风证痛证；有规律的歇止</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">芤脉</td>
+        <td class="formula"><span class="main">{FB}</span>+AA+<span class="accomp">(EA)</span>+<span class="accomp">(GB)</span>+<span class="accomp">(IA)</span></td>
+        <td class="meaning">失血、伤阴，脉浮大中空如按葱管</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">散脉</td>
+        <td class="formula">AA+DA+<span class="accomp">(IA)</span>+<span class="accomp">(FB)</span>+<span class="accomp">(EA)</span></td>
+        <td class="meaning">元气离散、气血耗散，浮散无根</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">牢脉</td>
+        <td class="formula">AB+BB+<span class="accomp">(IB)</span>+<span class="accomp">(EA)</span>+<span class="accomp">(GA)</span></td>
+        <td class="meaning">阴寒积聚、疝气、症瘕，沉取实大弦长</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">动脉</td>
+        <td class="formula"><span class="main">{BA}</span>+HA+<span class="accomp">(CC)</span>+<span class="accomp">(IB)</span>+<span class="accomp">(DA)</span></td>
+        <td class="meaning">疼痛、惊恐；滑数有力，短而动摇</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">弱脉</td>
+        <td class="formula">GB+AB+<span class="accomp">(EB)</span>+<span class="accomp">(IA)</span></td>
+        <td class="meaning">气血不足，沉细无力</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">微脉</td>
+        <td class="formula">EB+IA+<span class="accomp">(GB)</span>+<span class="accomp">(AA)</span></td>
+        <td class="meaning">阳气衰微、气血大虚，极细极软</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">洪脉</td>
+        <td class="formula"><span class="main">{EA}</span>+JB+IB+<span class="accomp">(AA)</span>+<span class="accomp">(CC)</span></td>
+        <td class="meaning">热盛，脉来盛去衰，如波涛汹涌</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">紧脉</td>
+        <td class="formula"><span class="main">{FA}</span>+IB+<span class="accomp">(BB)</span>+<span class="accomp">(JB)</span>+<span class="accomp">(CC)</span></td>
+        <td class="meaning">寒证、疼痛、宿食；脉来绷急有力</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">革脉</td>
+        <td class="formula">GA+AA+<span class="accomp">(FB)</span>+<span class="accomp">(EA)</span>+<span class="accomp">(IA)</span></td>
+        <td class="meaning">亡血失精、半产漏下；浮大中空如按鼓皮</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">结脉</td>
+        <td class="formula"><span class="main">{DA}</span>+CA+<span class="accomp">(JA)</span>+<span class="accomp">(DB)</span>+<span class="accomp">(CB)</span></td>
+        <td class="meaning">阴盛气结、寒痰血瘀；迟而时止</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">促脉</td>
+        <td class="formula"><span class="main">{DA}</span>+CC+<span class="accomp">(JB)</span>+<span class="accomp">(DB)</span></td>
+        <td class="meaning">阳热亢盛、瘀滞痰食；数而时止</td>
+      </tr>
+      <tr>
+        <td class="pulse-name">平脉</td>
+        <td class="formula"><span class="accomp">(CB)</span>+<span class="accomp">(AD)</span>+<span class="accomp">(BC)</span>+<span class="accomp">(CE)</span>+<span class="accomp">(DC)</span>+<span class="accomp">(EC)</span>+<span class="accomp">(FC)</span>+<span class="accomp">(GC)</span>+<span class="accomp">(HC)</span>+<span class="accomp">(JC)</span>+<span class="accomp">(IC)</span></td>
+        <td class="meaning">正常脉象，胃气充沛、气血调和之象</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ===== Algorithm Explanation ===== -->
+  <div class="algo-box">
+    <strong>&isin; 算法说明</strong><br>
+    <span class="formula-mark">&isin; = （阳性特征权重之和 &minus; 阴性个数）/（阳性个数 + 阴性个数 + 1.5）</span><br><br>
+    <strong>权重规则：</strong><br>
+    &bull; <span class="main">{XX}</span> 主症 &rarr; 权重 &times;2<br>
+    &bull; <span class="accomp">(XX)</span> 伴随症 &rarr; 权重 &times;0.5<br>
+    &bull; XX 一般特征 &rarr; 权重 &times;1<br><br>
+    <strong>判定阈值：</strong><span class="formula-mark">&isin; &ge; 1</span> 即该脉象成立。<br>
+    将Page 1评分结果代入各脉公式，计算&isin;值，&isin;&ge;1的脉象即为诊断结果。
+  </div>
+
+  <div class="page-footer">知医邦 AI 中医脉诊量表 &copy; 2025 &middot; Page 2/2</div>
+</div>
+
+</body>
+</html>

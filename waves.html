@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>脉象波形示意图 - 脉学学习中心</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding:16px;color:#e0e0e0}
+a.back{display:inline-flex;align-items:center;gap:6px;color:#e0e0e0;text-decoration:none;font-size:.95em;padding:8px 16px;background:rgba(255,255,255,.08);border-radius:8px;margin-bottom:20px;transition:background .2s;border:1px solid rgba(255,255,255,.1)}
+a.back:hover{background:rgba(255,255,255,.15)}
+h1{color:#fff;font-size:1.7em;text-align:center;margin-bottom:6px}
+.subtitle{color:rgba(255,255,255,.5);text-align:center;margin-bottom:28px;font-size:.9em}
+.container{max-width:1000px;margin:0 auto}
+/* Glass card */
+.glass{background:rgba(255,255,255,.06);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:24px;margin-bottom:20px}
+.glass h2{color:#fff;font-size:1.2em;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1)}
+/* Wave grid */
+.wave-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.wave-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:18px;transition:transform .2s,border-color .2s}
+.wave-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.2)}
+.wave-card h3{font-size:1.1em;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.wave-card .formula{font-size:.8em;color:rgba(255,255,255,.4);margin-bottom:12px;font-weight:500}
+.wave-card svg{width:100%;height:100px;border-radius:8px;background:rgba(0,0,0,.2)}
+.wave-card .desc{font-size:.85em;color:rgba(255,255,255,.6);margin-top:10px;line-height:1.5}
+.color-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+/* Comparison */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:600px){.compare-grid{grid-template-columns:1fr}}
+.compare-item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:18px}
+.compare-item h3{font-size:1em;margin-bottom:4px;color:#fff}
+.compare-item .vs-label{text-align:center;color:rgba(255,255,255,.3);font-size:.9em;font-weight:700;margin:8px 0}
+.compare-item svg{width:100%;height:90px;border-radius:8px;background:rgba(0,0,0,.2)}
+.compare-item .desc{font-size:.82em;color:rgba(255,255,255,.5);margin-top:8px;line-height:1.5}
+.compare-pair{margin-bottom:20px}
+.compare-pair h3{color:rgba(255,255,255,.7);font-size:1em;margin-bottom:12px;text-align:center}
+@media(max-width:600px){
+h1{font-size:1.3em}
+.wave-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">&#8592; 返回首页</a>
+<h1>脉象波形示意图</h1>
+<p class="subtitle">11 种常见脉象 SVG 波形可视化</p>
+<div class="container">
+
+<div class="glass">
+<h2>单脉波形</h2>
+<div class="wave-grid" id="waveGrid"></div>
+</div>
+
+<div class="glass">
+<h2>对比分析</h2>
+<div id="compareArea"></div>
+</div>
+
+</div>
+
+<script>
+const pulseWaves = [
+  {
+    name: '浮脉', formula: 'AA', color: '#4facfe',
+    desc: '轻取即得，重按减弱。波形位于高位，振幅明显但按压后迅速衰减。',
+    gen: (w,h) => {
+      let pts = [];
+      for(let x=0;x<=w;x+=2){
+        const t = x/w * Math.PI * 6;
+        const y = h*0.25 - Math.sin(t)*h*0.18;
+        pts.push(`${x},${y}`);
+      }
+      return `<polyline points="${pts.join(' ')}" fill="none" stroke="#4facfe" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="0" y1="${h*0.5}" x2="${w}" y2="${h*0.5}" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4,4"/>
+<text x="4" y="${h*0.25-h*0.22}" fill="rgba(255,255,255,0.3)" font-size="10">浅层</text>`;
+    }
+  },
+  {
+    name: '沉脉', formula: 'AB', color: '#a855f7',
+    desc: '轻取不应，重按始得。波形位于低位，需要深按才能感知。',
+    gen: (w,h) => {
+      let pts = [];
+      for(let x=0;x<=w;x+=2){
+        const t = x/w * Math.PI * 6;
+        const y = h*0.72 - Math.sin(t)*h*0.12;
+        pts.push(`${x},${y}`);
+      }
+      return `<polyline points="${pts.join(' ')}" fill="none" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="0" y1="${h*0.5}" x2="${w}" y2="${h*0.5}" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4,4"/>
+<text x="4" y="${h*0.72-h*0.16}" fill="rgba(255,255,255,0.3)" font-size="10">深层</text>`;
+    }
+  },
+  {
+    name: '迟脉', formula: 'CA', color: '#43e97b',
+    desc: '一息不足四至（<60次/分）。波形稀疏，周期较长，间距明显。',
+    gen: (w,h) => {
+      let pts = [];
+      for(let x=0;x<=w;x+=2){
+        const t = x/w * Math.PI * 3;
+        const y = h*0.5 - Math.sin(t)*h*0.2;
+        pts.push(`${x},${y}`);
+      }
+      return `<polyline points="${pts.join(' ')}" fill="none" stroke="#43e97b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="0" y1="${h*0.5}" x2="${w}" y2="${h*0.5}" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4,4"/>`;
+    }
+  },
+  {
+    name: '数脉', formula: 'CC', color: '#f5576c',
+    desc: '一息五至以上（>90次/分）。波形密集，周期短促，频率明显偏快。',
+    gen: (w,h) => {
+      let pts = [];
+      for(let x=0;x<=w;x+=2){
+        const t = x/w * Math.PI * 10;
+        const y = h*0.5 - Math.sin(t)*h*0.18;
+        pts.push(`${x},${y}`);
+      }
+      return `<polyline points="${pts.join(' ')}" fill="none" stroke="#f5576c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="0" y1="${h*0.5}" x2="${w}" y2="${h*0.5}" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4,4"/>`;
+    }
+  },
+  {
+    name: '滑脉', formula: '{HA}+IB+(CC)', color: '#f0c040',
+    desc: '往来流利，如珠走盘。波形圆滑流畅，峰值圆润，有珠子滚过的流畅感。',
+    gen: (w,h) => {
+      let pts = [];
+      for(let x=0;x<=w;x+=2){
+        const t = x/w * Math.PI * 7;
+        const y = h*0.5 - Math.pow(Math.sin(t),0.7)*h*0.22;
+        pts.push(`${x},${y}`);
+      }
+      // beads
+      let beads = '';
+      for(let i=0;i<7;i++){
+        const bx = (i+0.5)/7*w;
+        const t = (i+0.5)/7*Math.PI*7;
+        const by = h*0.5 - Math.pow(Math.sin(t),0.7)*h*0.22;
+        beads += `<circle cx="${bx}" cy="${by}" r="3" fill="#f0c040" opacity="0.6"/>`;
+      }
+      return `<polyline points="${pts.join(' ')}" fill="none" stroke="#f0c040" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+${beads}
+<line x1="0" y1="${h*0.5}" x2="${w}" y2="${h*0.5}" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4,4"/>`;
+    }
+  },
+  {
+    name: '涩脉', formula: '{HB}+JA+EB+(DA)+(BA)', color: '#ff8c00',
+    desc: '往来艰涩，如刀刮竹。波形不规则锯齿状，有粗糙不平的滞涩感。',
+    gen: (w,h) => {
+      let pts = [];
+      for(let x=0;x<=w;x+=2){
+        const t = x/w * Math.PI * 5;
+        const noise = (Math.sin(x*0.8)*0.3 + Math.sin(x*1.7)*0.2 + Math.sin(x*3.1)*0.1) * h*0.06;
+        const y = h*0.5 - Math.sin(t)*h*0.15 + noise;
+        pts.push(`${x},${y}`);
+      }
+      return `<polyline points="${pts.join(' ')}" fill="none" stroke="#ff8c00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="0" y1="${h*0.5}" x2="${w}" y2="${h*0.5}" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4,4"/>`;
+    }
+  },
+  {
+    name: '弦脉', formula: '{GA}+BB+(IB)', color: '#f093fb',
+    desc: '端直以长，如按琴弦。波形尖角明显，上升陡峭下降平缓，如琴弦振动。',
+    gen: (w,h) => {
+      let pts = [];
+      for(let x=0;x<=w;x+=2){
+        const t = x/w * Math.PI * 6;
+        // sharp peaks using triangle-ish wave
+        const phase = t % (Math.PI*2);
+        let val;
+        if(phase < Math.PI*0.3) val = Math.sin(phase/(Math.PI*0.3)*Math.PI/2);
+        else if(phase < Math.PI*0.5) val = Math.cos((phase-Math.PI*0.3)/(Math.PI*0.2)*Math.PI/2);
+        else val = -Math.sin((phase-Math.PI*0.5)/(Math.PI*1.5)*Math.PI/2)*0.3;
+        const y = h*0.5 - val*h*0.25;
+        pts.push(`${x},${y}`);
+      }
+      // string line
+      const stringY = h*0.5;
+      return `<polyline points="${pts.join(' ')}" fill="none" stroke="#f093fb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="0" y1="${stringY}" x2="${w}" y2="${stringY}" stroke="rgba(240,147,251,0.2)" stroke-width="1" stroke-dasharray="2,6"/>
+<line x1="0" y1="${h*0.5}" x2="${w}" y2="${h*0.5}" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4,4"/>`;
+    }
+  },
+  {
+    name: '细脉', formula: '{EB}+(GB)+(IB)', color: '#c4b5fd',
+    desc: '脉体细小，应指明显但线细。波形振幅小，脉体窄，如细丝般纤细。',
+    gen: (w,h) => {
+      let pts = [];
+      for(let x=0;x<=w;x+=2){
+        const t = x/w * Math.PI * 6;
+        const y = h*0.5 - Math.sin(t)*h*0.08;
+        pts.push(`${x},${y}`);
+      }
+      return `<polyline points="${pts.join(' ')}" fill="none" stroke="#c4b5fd" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="0" y1="${h*0.5}" x2="${w}" y2="${h*0.5}" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4,4"/>
+<text x="4" y="14" fill="rgba(255,255,255,0.3)" font-size="10">振幅小</text>`;
+    }
+  },
+  {
+    name: '洪脉', formula: '{EA}+JB+IB+(AA)+(CC)', color: '#ef4444',
+    desc: '脉体宽大，充实有力，来盛去衰。波形宽大饱满，上升有力下降缓和。',
+    gen: (w,h) => {
+      let pts = [];
+      for(let x=0;x<=w;x+=2){
+        const t = x/w * Math.PI * 5;
+        const phase = t % (Math.PI*2);
+        let val;
+        if(phase < Math.PI*0.4) val = Math.sin(phase/(Math.PI*0.4)*Math.PI/2);
+        else val = Math.cos((phase-Math.PI*0.4)/(Math.PI*1.6)*Math.PI/2)*0.6;
+        const y = h*0.5 - val*h*0.3;
+        pts.push(`${x},${y}`);
+      }
+      // wide fill
+      let fillPts = pts.map(p => {
+        const [px,py] = p.split(',').map(Number);
+        return `${px},${py}`;
+      });
+      const fillPath = `M0,${h*0.5} L${fillPts.join(' L')} L${w},${h*0.5} Z`;
+      return `<path d="${fillPath}" fill="rgba(239,68,68,0.1)"/>
+<polyline points="${pts.join(' ')}" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="0" y1="${h*0.5}" x2="${w}" y2="${h*0.5}" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4,4"/>`;
+    }
+  },
+  {
+    name: '弱脉', formula: 'GB+AB+(EB)+(IA)', color: '#9ca3af',
+    desc: '沉细而软，应指无力。波形微弱低沉，振幅极小，几乎难以感知。',
+    gen: (w,h) => {
+      let pts = [];
+      for(let x=0;x<=w;x+=2){
+        const t = x/w * Math.PI * 5;
+        const y = h*0.7 - Math.sin(t)*h*0.05;
+        pts.push(`${x},${y}`);
+      }
+      return `<polyline points="${pts.join(' ')}" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<line x1="0" y1="${h*0.5}" x2="${w}" y2="${h*0.5}" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4,4"/>
+<text x="4" y="${h*0.7-h*0.09}" fill="rgba(255,255,255,0.25)" font-size="10">微弱</text>`;
+    }
+  },
+  {
+    name: '平脉', formula: '(CB)+(AD)+(BC)+(CE)+(DC)+(EC)+(FC)+(GC)+(HC)+(JC)+(IC)', color: '#34d399',
+    desc: '和缓有力，一息四至，不浮不沉，不大不小，从容和缓。正常人的标准脉象。',
+    gen: (w,h) => {
+      let pts = [];
+      for(let x=0;x<=w;x+=2){
+        const t = x/w * Math.PI * 5;
+        const y = h*0.5 - Math.sin(t)*h*0.15;
+        pts.push(`${x},${y}`);
+      }
+      return `<polyline points="${pts.join(' ')}" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="0" y1="${h*0.5}" x2="${w}" y2="${h*0.5}" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4,4"/>
+<text x="4" y="14" fill="rgba(255,255,255,0.3)" font-size="10">标准</text>`;
+    }
+  }
+];
+
+const comparisons = [
+  {
+    title: '滑脉 vs 涩脉',
+    a: { name: '滑脉', color: '#f0c040', gen: pulseWaves[4].gen, desc: '圆滑流畅，如珠走盘' },
+    b: { name: '涩脉', color: '#ff8c00', gen: pulseWaves[5].gen, desc: '锯齿粗糙，如刀刮竹' },
+    note: '核心区别在流利度(H)：滑脉HA流利 vs 涩脉HB不流利'
+  },
+  {
+    title: '弦脉 vs 紧脉',
+    a: { name: '弦脉', color: '#f093fb', gen: pulseWaves[6].gen, desc: '端直以长，如按琴弦' },
+    b: { name: '紧脉', color: '#e74c3c', gen: (w,h) => {
+      let pts = [];
+      for(let x=0;x<=w;x+=2){
+        const t = x/w * Math.PI * 7;
+        const phase = t % (Math.PI*2);
+        let val;
+        if(phase < Math.PI*0.25) val = Math.sin(phase/(Math.PI*0.25)*Math.PI/2);
+        else if(phase < Math.PI*0.4) val = Math.cos((phase-Math.PI*0.25)/(Math.PI*0.15)*Math.PI/2);
+        else val = -Math.sin((phase-Math.PI*0.4)/(Math.PI*1.6)*Math.PI/2)*0.4 + Math.sin(t*3)*0.05;
+        const y = h*0.5 - val*h*0.25;
+        pts.push(`${x},${y}`);
+      }
+      return `<polyline points="${pts.join(' ')}" fill="none" stroke="#e74c3c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="0" y1="${h*0.5}" x2="${w}" y2="${h*0.5}" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4,4"/>`;
+    }, desc: '绷紧弹指，如转绳索' },
+    note: '弦脉GA紧张度高但从容 vs 紧脉FA紧张度极高且频率偏快'
+  },
+  {
+    title: '洪脉 vs 弱脉',
+    a: { name: '洪脉', color: '#ef4444', gen: pulseWaves[8].gen, desc: '宽大有力，来盛去衰' },
+    b: { name: '弱脉', color: '#9ca3af', gen: pulseWaves[9].gen, desc: '沉细而软，应指无力' },
+    note: '力度(B)与充盈度(I)的极端对比：洪脉IB强 vs 弱脉GB弱'
+  },
+  {
+    title: '浮脉 vs 沉脉',
+    a: { name: '浮脉', color: '#4facfe', gen: pulseWaves[0].gen, desc: '轻取即得，重按减弱' },
+    b: { name: '沉脉', color: '#a855f7', gen: pulseWaves[1].gen, desc: '轻取不应，重按始得' },
+    note: '深度(A)维度的两极：浮脉AA浅层 vs 沉脉AB深层'
+  }
+];
+
+function renderWaves() {
+  const grid = document.getElementById('waveGrid');
+  grid.innerHTML = pulseWaves.map(p => {
+    const w = 260, h = 100;
+    return `<div class="wave-card">
+      <h3><span class="color-dot" style="background:${p.color}"></span>${p.name}</h3>
+      <div class="formula">${p.formula}</div>
+      <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${p.gen(w,h)}</svg>
+      <div class="desc">${p.desc}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderComparisons() {
+  const area = document.getElementById('compareArea');
+  area.innerHTML = comparisons.map(c => {
+    const w = 260, h = 90;
+    return `<div class="compare-pair">
+      <h3>${c.title}</h3>
+      <div class="compare-grid">
+        <div class="compare-item">
+          <h3><span class="color-dot" style="background:${c.a.color}"></span>${c.a.name}</h3>
+          <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${c.a.gen(w,h)}</svg>
+          <div class="desc">${c.a.desc}</div>
+        </div>
+        <div class="compare-item">
+          <h3><span class="color-dot" style="background:${c.b.color}"></span>${c.b.name}</h3>
+          <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${c.b.gen(w,h)}</svg>
+          <div class="desc">${c.b.desc}</div>
+        </div>
+      </div>
+      <p style="text-align:center;color:rgba(255,255,255,.4);font-size:.82em;margin-top:10px;font-style:italic">${c.note}</p>
+    </div>`;
+  }).join('');
+}
+
+renderWaves();
+renderComparisons();
+</script>
+</body>
+</html>
